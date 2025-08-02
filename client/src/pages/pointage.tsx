@@ -47,24 +47,24 @@ export default function PointageApp() {
       {/* Tab Navigation */}
       <Tabs defaultValue="pointage" className="w-full">
         <div className="bg-white border-b border-gray-200">
-          <TabsList className="grid w-full grid-cols-3 h-auto p-0 bg-transparent">
+          <TabsList className="grid w-full grid-cols-3 h-auto p-1 bg-transparent">
             <TabsTrigger 
               value="pointage" 
-              className="flex-1 py-4 px-4 text-center border-b-2 border-transparent text-gray-600 font-medium transition-colors duration-200 data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:bg-transparent rounded-none"
+              className="flex items-center justify-center py-3 px-4 text-center text-gray-600 font-medium transition-colors duration-200 data-[state=active]:text-primary data-[state=active]:bg-blue-50 rounded-lg"
             >
               <Clock className="w-4 h-4 mr-2" />
               Pointage
             </TabsTrigger>
             <TabsTrigger 
               value="heures" 
-              className="flex-1 py-4 px-4 text-center border-b-2 border-transparent text-gray-600 font-medium transition-colors duration-200 data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:bg-transparent rounded-none"
+              className="flex items-center justify-center py-3 px-4 text-center text-gray-600 font-medium transition-colors duration-200 data-[state=active]:text-primary data-[state=active]:bg-blue-50 rounded-lg"
             >
               <BarChart3 className="w-4 h-4 mr-2" />
               Heures
             </TabsTrigger>
             <TabsTrigger 
               value="history" 
-              className="flex-1 py-4 px-4 text-center border-b-2 border-transparent text-gray-600 font-medium transition-colors duration-200 data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:bg-transparent rounded-none"
+              className="flex items-center justify-center py-3 px-4 text-center text-gray-600 font-medium transition-colors duration-200 data-[state=active]:text-primary data-[state=active]:bg-blue-50 rounded-lg"
             >
               <History className="w-4 h-4 mr-2" />
               History
