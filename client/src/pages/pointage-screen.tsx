@@ -175,8 +175,15 @@ export default function PointageScreen() {
                         </div>
                       )}
                     </div>
-                    <div className="text-sm font-medium text-primary">
-                      {entry.duration ? entry.duration.split(':').slice(0, 2).join(':') : 'Active'}
+                    <div className="text-right">
+                      <div className="text-sm font-medium text-primary">
+                        {entry.duration ? entry.duration.split(':').slice(0, 2).join(':') : 'Active'}
+                      </div>
+                      {entry.overtimeHours && entry.overtimeHours !== "00:00:00" && (
+                        <div className="text-xs text-orange-600 font-medium">
+                          +{entry.overtimeHours.split(':').slice(0, 2).join(':')} OT
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -206,6 +213,22 @@ export default function PointageScreen() {
                   {activeEntry!.section}
                 </p>
               )}
+              {(() => {
+                const [hours] = sessionTimer.split(':');
+                const currentHours = parseInt(hours);
+                if (currentHours >= 9) {
+                  const overtimeHours = currentHours - 9;
+                  const [, minutes, seconds] = sessionTimer.split(':');
+                  const overtimeTime = `${overtimeHours.toString().padStart(2, '0')}:${minutes}:${seconds}`;
+                  return (
+                    <div className="mt-3 p-2 bg-orange-100 rounded-md">
+                      <p className="text-sm font-medium text-orange-800">Overtime: {overtimeTime}</p>
+                      <p className="text-xs text-orange-600">Working over 9 hours</p>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
             </div>
           </CardContent>
         </Card>

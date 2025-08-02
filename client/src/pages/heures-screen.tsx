@@ -33,6 +33,24 @@ export default function HeuresScreen() {
     return formatHours(totalMs);
   };
 
+  const getTodayOvertime = () => {
+    const todayEntries = timeEntries.filter(entry => {
+      const entryDate = new Date(entry.checkInTime);
+      return isToday(entryDate);
+    });
+
+    const totalOvertimeMs = todayEntries.reduce((total, entry) => {
+      if (entry.overtimeHours && entry.overtimeHours !== "00:00:00") {
+        const [hours, minutes, seconds] = entry.overtimeHours.split(':').map(Number);
+        const overtimeMs = (hours * 60 * 60 + minutes * 60 + seconds) * 1000;
+        return total + overtimeMs;
+      }
+      return total;
+    }, 0);
+
+    return formatHours(totalOvertimeMs);
+  };
+
   const getTodaySessions = () => {
     const today = getDayStart(new Date());
     return timeEntries.filter(entry => {
@@ -58,6 +76,24 @@ export default function HeuresScreen() {
     }, 0);
 
     return formatHours(totalMs);
+  };
+
+  const getWeeklyOvertime = () => {
+    const weekEntries = timeEntries.filter(entry => {
+      const entryDate = new Date(entry.checkInTime);
+      return isThisWeek(entryDate);
+    });
+
+    const totalOvertimeMs = weekEntries.reduce((total, entry) => {
+      if (entry.overtimeHours && entry.overtimeHours !== "00:00:00") {
+        const [hours, minutes, seconds] = entry.overtimeHours.split(':').map(Number);
+        const overtimeMs = (hours * 60 * 60 + minutes * 60 + seconds) * 1000;
+        return total + overtimeMs;
+      }
+      return total;
+    }, 0);
+
+    return formatHours(totalOvertimeMs);
   };
 
   const getWeeklyProgress = () => {
@@ -128,14 +164,18 @@ export default function HeuresScreen() {
       <Card className="mb-6">
         <CardContent className="pt-6">
           <h3 className="text-lg font-medium text-gray-900 mb-4">Today's Summary</h3>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-3 gap-4">
             <div className="text-center">
               <div className="text-2xl font-bold text-primary">{getTodayHours()}</div>
-              <div className="text-sm text-gray-600">Hours</div>
+              <div className="text-sm text-gray-600">Total Hours</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-secondary">{getTodaySessions()}</div>
               <div className="text-sm text-gray-600">Sessions</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-orange-600">{getTodayOvertime()}</div>
+              <div className="text-sm text-gray-600">Overtime</div>
             </div>
           </div>
         </CardContent>
@@ -149,7 +189,11 @@ export default function HeuresScreen() {
           {/* Week Progress Bar */}
           <div className="mb-4">
             <div className="flex justify-between text-sm text-gray-600 mb-2">
-              <span>{weeklyHours} / 40 hours</span>
+              <span>{weeklyHours} hours total</span>
+              <span>{getWeeklyOvertime()} overtime</span>
+            </div>
+            <div className="flex justify-between text-sm text-gray-600 mb-2">
+              <span>Regular: {Math.max(0, parseFloat(weeklyHours) - parseFloat(getWeeklyOvertime())).toFixed(1)} / 40 hours</span>
               <span>{Math.round(weeklyProgress)}%</span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-2">
