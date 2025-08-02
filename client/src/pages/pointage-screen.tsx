@@ -11,7 +11,7 @@ import { localStorage } from "@/lib/storage";
 import { TimeEntry } from "@shared/schema";
 
 export default function PointageScreen() {
-  const { activeEntry, checkIn, checkOut, isCheckedIn } = useTimeTracker();
+  const { activeEntries, checkIn, checkOut, checkOutAll, isCheckedIn } = useTimeTracker();
   const [note, setNote] = useState("");
   const [selectedSection, setSelectedSection] = useState("");
   const [customSection, setCustomSection] = useState("");
@@ -39,8 +39,12 @@ export default function PointageScreen() {
 
 
 
-  const handleCheckOut = () => {
-    checkOut();
+  const handleCheckOut = (entryId?: string) => {
+    if (entryId) {
+      checkOut(entryId);
+    } else {
+      checkOutAll();
+    }
   };
 
   useEffect(() => {
@@ -193,39 +197,58 @@ export default function PointageScreen() {
         </Card>
       )}
 
-      {/* Active Session Status */}
+      {/* Active Sessions Status */}
       {isCheckedIn && (
         <Card className="bg-green-50 mb-6">
           <CardContent className="pt-6">
-            <div className="text-center">
+            <div className="text-center mb-4">
               <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
                 <Clock className="text-2xl text-green-600" />
               </div>
-              <h3 className="text-lg font-medium text-gray-900 mb-2">Current Session Active</h3>
-              <p className="text-sm text-gray-600 mb-3">
-                Started at {new Date(activeEntry!.checkInTime).toLocaleTimeString('en-US', { 
-                  hour: '2-digit', 
-                  minute: '2-digit',
-                  hour12: false
-                })} on {new Date(activeEntry!.checkInTime).toLocaleDateString()}
-              </p>
-              {activeEntry!.section && (
-                <div className="flex items-center justify-center text-sm text-gray-600 mb-3">
-                  <MapPin className="mr-2 h-4 w-4" />
-                  <span className="font-medium">{activeEntry!.section}</span>
-                </div>
-              )}
-              {activeEntry!.note && (
-                <div className="flex items-center justify-center text-sm text-gray-500 mb-3">
-                  <StickyNote className="mr-2 h-4 w-4" />
-                  <span>{activeEntry!.note}</span>
-                </div>
-              )}
+              <h3 className="text-lg font-medium text-gray-900 mb-2">
+                Active Sessions ({activeEntries.length})
+              </h3>
               <div className="bg-white p-3 rounded-md border">
                 <p className="text-xs text-gray-600">
-                  You can check in/out multiple times per day. Each session is tracked separately.
+                  Multiple sessions are running simultaneously. Check out individual sessions or all at once.
                 </p>
               </div>
+            </div>
+            
+            <div className="space-y-3">
+              {activeEntries.map((entry) => (
+                <div key={entry.id} className="bg-white p-4 rounded-lg border">
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center text-sm text-gray-600 mb-1">
+                        <span className="font-medium">
+                          Started: {formatTimeDisplay(new Date(entry.checkInTime))}
+                        </span>
+                      </div>
+                      {entry.section && (
+                        <div className="flex items-center text-sm text-gray-600 mb-1">
+                          <MapPin className="mr-1 h-3 w-3" />
+                          <span className="font-medium">{entry.section}</span>
+                        </div>
+                      )}
+                      {entry.note && (
+                        <div className="flex items-center text-sm text-gray-500">
+                          <StickyNote className="mr-1 h-3 w-3" />
+                          <span>{entry.note}</span>
+                        </div>
+                      )}
+                    </div>
+                    <Button
+                      onClick={() => handleCheckOut(entry.id)}
+                      size="sm"
+                      className="bg-orange-500 hover:bg-orange-600 text-white"
+                    >
+                      <LogOut className="mr-1 h-3 w-3" />
+                      Check Out
+                    </Button>
+                  </div>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>
@@ -235,11 +258,11 @@ export default function PointageScreen() {
       {isCheckedIn && (
         <div className="mt-6 space-y-3">
           <Button 
-            onClick={handleCheckOut}
+            onClick={() => handleCheckOut()}
             className="w-full bg-orange-500 hover:bg-orange-600 text-white py-4 px-6 h-auto font-medium shadow-md transition-colors duration-200"
           >
             <LogOut className="mr-3 h-5 w-5" />
-            Check Out Current Session
+            Check Out All Sessions
           </Button>
           
           <div className="text-center">
@@ -261,7 +284,7 @@ export default function PointageScreen() {
                 <div className="space-y-4">
                   <div className="p-3 bg-blue-50 rounded-md">
                     <p className="text-sm text-blue-800">
-                      This will automatically check out your current session and start a new one.
+                      You can run multiple sessions simultaneously - each will be tracked separately.
                     </p>
                   </div>
                   <div>
