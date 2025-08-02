@@ -1,0 +1,116 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertTimeEntrySchema } from "@shared/schema";
+import { z } from "zod";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Get all time entries
+  app.get("/api/time-entries", async (req, res) => {
+    try {
+      const entries = await storage.getTimeEntries();
+      res.json(entries);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch time entries" });
+    }
+  });
+
+  // Get active entry
+  app.get("/api/time-entries/active", async (req, res) => {
+    try {
+      const activeEntry = await storage.getActiveEntry();
+      res.json(activeEntry || null);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch active entry" });
+    }
+  });
+
+  // Create time entry (check-in)
+  app.post("/api/time-entries", async (req, res) => {
+    try {
+      const validatedData = insertTimeEntrySchema.parse(req.body);
+      const entry = await storage.createTimeEntry(validatedData);
+      res.json(entry);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create time entry" });
+      }
+    }
+  });
+
+  // Update time entry (check-out)
+  app.patch("/api/time-entries/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updateData = req.body;
+      const entry = await storage.updateTimeEntry(id, updateData);
+      
+      if (!entry) {
+        res.status(404).json({ message: "Time entry not found" });
+        return;
+      }
+      
+      res.json(entry);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update time entry" });
+    }
+  });
+
+  // Delete time entry
+  app.delete("/api/time-entries/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteTimeEntry(id);
+      
+      if (!deleted) {
+        res.status(404).json({ message: "Time entry not found" });
+        return;
+      }
+      
+      res.json({ message: "Time entry deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete time entry" });
+    }
+  });
+
+  // Export time entries as CSV
+  app.get("/api/time-entries/export", async (req, res) => {
+    try {
+      const { period } = req.query;
+      const entries = await storage.getTimeEntries();
+      
+      let filteredEntries = entries;
+      const now = new Date();
+      
+      if (period === 'week') {
+        const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        filteredEntries = entries.filter(entry => new Date(entry.checkInTime) >= weekAgo);
+      } else if (period === 'month') {
+        const monthAgo = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+        filteredEntries = entries.filter(entry => new Date(entry.checkInTime) >= monthAgo);
+      }
+      
+      const csvHeader = "Date,Check In,Check Out,Duration,Note\n";
+      const csvContent = filteredEntries.map(entry => {
+        const checkIn = new Date(entry.checkInTime).toLocaleString();
+        const checkOut = entry.checkOutTime ? new Date(entry.checkOutTime).toLocaleString() : "Active";
+        const duration = entry.duration || "0:00:00";
+        const note = entry.note || "";
+        return `"${checkIn}","${checkOut}","${duration}","${note}"`;
+      }).join("\n");
+      
+      const csv = csvHeader + csvContent;
+      
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', `attachment; filename="time-entries-${period || 'all'}.csv"`);
+      res.send(csv);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to export time entries" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

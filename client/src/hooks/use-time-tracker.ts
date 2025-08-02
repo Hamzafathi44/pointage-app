@@ -1,0 +1,75 @@
+import { useState, useEffect } from "react";
+import { TimeEntry } from "@shared/schema";
+import { localStorage } from "@/lib/storage";
+import { formatDuration, getDurationInMs } from "@/lib/time-utils";
+
+export function useTimeTracker() {
+  const [activeEntry, setActiveEntry] = useState<TimeEntry | null>(null);
+  const [sessionTimer, setSessionTimer] = useState("00:00:00");
+
+  useEffect(() => {
+    // Load active entry from localStorage on mount
+    const storedActiveEntry = localStorage.getActiveEntry();
+    setActiveEntry(storedActiveEntry);
+  }, []);
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout | null = null;
+
+    if (activeEntry) {
+      interval = setInterval(() => {
+        const checkInTime = new Date(activeEntry.checkInTime);
+        const duration = getDurationInMs(checkInTime);
+        setSessionTimer(formatDuration(duration));
+      }, 1000);
+    }
+
+    return () => {
+      if (interval) {
+        clearInterval(interval);
+      }
+    };
+  }, [activeEntry]);
+
+  const checkIn = (note?: string) => {
+    const newEntry: TimeEntry = {
+      id: crypto.randomUUID(),
+      checkInTime: new Date(),
+      checkOutTime: null,
+      note: note || null,
+      isActive: true,
+      duration: null,
+    };
+
+    setActiveEntry(newEntry);
+    localStorage.setActiveEntry(newEntry);
+    localStorage.addTimeEntry(newEntry);
+  };
+
+  const checkOut = () => {
+    if (!activeEntry) return;
+
+    const checkOutTime = new Date();
+    const duration = getDurationInMs(new Date(activeEntry.checkInTime), checkOutTime);
+    const formattedDuration = formatDuration(duration);
+
+    const updatedEntry: TimeEntry = {
+      ...activeEntry,
+      checkOutTime,
+      isActive: false,
+      duration: formattedDuration,
+    };
+
+    setActiveEntry(null);
+    localStorage.setActiveEntry(null);
+    localStorage.updateTimeEntry(activeEntry.id, updatedEntry);
+  };
+
+  return {
+    activeEntry,
+    sessionTimer,
+    checkIn,
+    checkOut,
+    isCheckedIn: !!activeEntry,
+  };
+}

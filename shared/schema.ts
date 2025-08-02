@@ -1,0 +1,24 @@
+import { sql } from "drizzle-orm";
+import { pgTable, text, varchar, timestamp, boolean } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+export const timeEntries = pgTable("time_entries", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  checkInTime: timestamp("check_in_time").notNull(),
+  checkOutTime: timestamp("check_out_time"),
+  note: text("note"),
+  isActive: boolean("is_active").notNull().default(false),
+  duration: text("duration"), // stored as "HH:MM:SS" format
+});
+
+export const insertTimeEntrySchema = createInsertSchema(timeEntries).pick({
+  checkInTime: true,
+  checkOutTime: true,
+  note: true,
+  isActive: true,
+  duration: true,
+});
+
+export type InsertTimeEntry = z.infer<typeof insertTimeEntrySchema>;
+export type TimeEntry = typeof timeEntries.$inferSelect;
