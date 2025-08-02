@@ -24,7 +24,7 @@ export default function PointageApp() {
       {/* App Header */}
       <header className="bg-primary text-primary-foreground px-4 py-6 shadow-md">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-medium">Jours App</h1>
+          <h1 className="text-xl font-medium">Pointage App</h1>
           <div className="text-right">
             <div className="text-sm opacity-90">
               {currentTime.toLocaleTimeString('en-US', { 

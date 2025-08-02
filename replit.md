@@ -1,4 +1,4 @@
-# Jours App
+# Pointage App
 
 ## Overview
 
