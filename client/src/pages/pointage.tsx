@@ -24,7 +24,7 @@ export default function PointageApp() {
       {/* App Header */}
       <header className="bg-primary text-primary-foreground px-4 py-6 shadow-md">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-medium">Pointage App</h1>
+          <h1 className="text-xl font-medium">Jours App</h1>
           <div className="text-right">
             <div className="text-sm opacity-90">
               {currentTime.toLocaleTimeString('en-US', { 
@@ -53,7 +53,7 @@ export default function PointageApp() {
               className="flex items-center justify-center py-3 px-4 text-center text-gray-600 font-medium transition-colors duration-200 data-[state=active]:text-primary data-[state=active]:bg-blue-50 rounded-lg"
             >
               <Clock className="w-4 h-4 mr-2" />
-              Pointage
+              Jours
             </TabsTrigger>
             <TabsTrigger 
               value="heures" 

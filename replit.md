@@ -1,8 +1,8 @@
-# Pointage App
+# Jours App
 
 ## Overview
 
-A time tracking application built with React (frontend) and Express.js (backend) that allows users to check in/out and monitor their work hours. The app features a mobile-first design with three main sections: time tracking (pointage), hours summary, and history. Currently uses in-memory storage but is architected to support PostgreSQL database integration.
+A time tracking application built with React (frontend) and Express.js (backend) that allows users to check in/out and monitor their work hours. The app features a mobile-first design with three main sections: time tracking (jours), hours summary, and history. Currently uses in-memory storage but is architected to support PostgreSQL database integration.
 
 ## User Preferences
 
