@@ -2,6 +2,16 @@ import { TimeEntry } from "@shared/schema";
 
 const STORAGE_KEY = "pointage_time_entries";
 const ACTIVE_ENTRY_KEY = "pointage_active_entry";
+const SECTIONS_KEY = "pointage_sections";
+
+// Default work sections
+const DEFAULT_SECTIONS = [
+  "FBS Réparation",
+  "Oulad Ayad reparation", 
+  "FBS Détection",
+  "FBS Réfection",
+  "Souk sebt reparation"
+];
 
 export const localStorage = {
   getTimeEntries(): TimeEntry[] {
@@ -57,14 +67,41 @@ export const localStorage = {
     }
   },
 
+  getSections(): string[] {
+    try {
+      const stored = window.localStorage.getItem(SECTIONS_KEY);
+      if (stored) {
+        const sections = JSON.parse(stored);
+        return [...DEFAULT_SECTIONS, ...sections];
+      }
+      return DEFAULT_SECTIONS;
+    } catch {
+      return DEFAULT_SECTIONS;
+    }
+  },
+
+  addSection(section: string): void {
+    try {
+      const sections = this.getSections();
+      const customSections = sections.slice(DEFAULT_SECTIONS.length);
+      if (!customSections.includes(section) && !DEFAULT_SECTIONS.includes(section)) {
+        customSections.push(section);
+        window.localStorage.setItem(SECTIONS_KEY, JSON.stringify(customSections));
+      }
+    } catch (error) {
+      console.error("Failed to add section:", error);
+    }
+  },
+
   exportToCsv(entries: TimeEntry[], filename: string): void {
-    const csvHeader = "Date,Check In,Check Out,Duration,Note\n";
+    const csvHeader = "Date,Check In,Check Out,Duration,Section,Note\n";
     const csvContent = entries.map(entry => {
       const checkIn = new Date(entry.checkInTime).toLocaleString();
       const checkOut = entry.checkOutTime ? new Date(entry.checkOutTime).toLocaleString() : "Active";
       const duration = entry.duration || "0:00:00";
+      const section = entry.section || "";
       const note = entry.note || "";
-      return `"${checkIn}","${checkOut}","${duration}","${note}"`;
+      return `"${checkIn}","${checkOut}","${duration}","${section}","${note}"`;
     }).join("\n");
     
     const csv = csvHeader + csvContent;

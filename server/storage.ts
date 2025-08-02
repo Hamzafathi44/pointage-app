@@ -34,6 +34,7 @@ export class MemStorage implements IStorage {
       checkInTime: insertEntry.checkInTime,
       checkOutTime: insertEntry.checkOutTime || null,
       note: insertEntry.note || null,
+      section: insertEntry.section || null,
       duration: insertEntry.duration || null,
       isActive: insertEntry.isActive ?? false,
     };
