@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Watch, LogIn, LogOut, StickyNote, CalendarDays, Plus, MapPin } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Watch, LogIn, LogOut, StickyNote, CalendarDays, Plus, MapPin, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTimeTracker } from "@/hooks/use-time-tracker";
 import { localStorage } from "@/lib/storage";
+import { TimeEntry } from "@shared/schema";
 
 export default function PointageScreen() {
   const { activeEntry, sessionTimer, checkIn, checkOut, isCheckedIn } = useTimeTracker();
@@ -17,6 +18,7 @@ export default function PointageScreen() {
   const [showCheckInDialog, setShowCheckInDialog] = useState(false);
   const [showAddSection, setShowAddSection] = useState(false);
   const [sections, setSections] = useState<string[]>(() => localStorage.getSections());
+  const [historyEntries, setHistoryEntries] = useState<TimeEntry[]>([]);
 
   const handleCheckIn = () => {
     checkIn(note || undefined, selectedSection || undefined);
@@ -35,72 +37,44 @@ export default function PointageScreen() {
     }
   };
 
+
+
   const handleCheckOut = () => {
     checkOut();
   };
 
-  const getLastActionText = () => {
-    if (isCheckedIn) {
-      return `Checked in at ${new Date(activeEntry!.checkInTime).toLocaleTimeString('en-US', { 
-        hour: '2-digit', 
-        minute: '2-digit',
-        hour12: false
-      })}`;
+  useEffect(() => {
+    const entries = localStorage.getTimeEntries();
+    setHistoryEntries(entries.slice(0, 3)); // Show last 3 entries
+  }, []);
+
+  const formatTimeDisplay = (date: Date) => {
+    return date.toLocaleTimeString('en-US', { 
+      hour: '2-digit', 
+      minute: '2-digit',
+      hour12: false
+    });
+  };
+
+  const formatDateDisplay = (date: Date) => {
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    if (date.toDateString() === today.toDateString()) {
+      return "Today";
+    } else if (date.toDateString() === yesterday.toDateString()) {
+      return "Yesterday";
+    } else {
+      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     }
-    return "Currently checked out";
   };
 
   return (
     <div className="p-6">
-      {/* Current Status Card */}
-      <Card className="mb-6">
-        <CardContent className="pt-6">
-          <div className="text-center">
-            <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 ${
-              isCheckedIn ? 'bg-green-100' : 'bg-gray-100'
-            }`}>
-              <Watch className={`text-2xl ${
-                isCheckedIn ? 'text-green-600' : 'text-gray-400'
-              }`} />
-            </div>
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
-              {isCheckedIn ? "Currently Checked In" : "Currently Checked Out"}
-            </h3>
-            <p className="text-sm text-gray-600">
-              {getLastActionText()}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Current Session Timer */}
-      {isCheckedIn && (
-        <Card className="bg-blue-50 mb-6">
-          <CardContent className="pt-6">
-            <div className="text-center">
-              <h4 className="text-sm font-medium text-gray-700 mb-2">Current Session</h4>
-              <div className="text-3xl font-bold text-primary mb-2">{sessionTimer}</div>
-              <p className="text-sm text-gray-600">
-                Started at {new Date(activeEntry!.checkInTime).toLocaleTimeString('en-US', { 
-                  hour: '2-digit', 
-                  minute: '2-digit',
-                  hour12: false
-                })}
-              </p>
-              {activeEntry!.section && (
-                <p className="text-sm text-gray-500 flex items-center justify-center mt-1">
-                  <MapPin className="mr-1 h-3 w-3" />
-                  {activeEntry!.section}
-                </p>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Action Buttons */}
-      <div className="space-y-4">
-        {!isCheckedIn ? (
+      {/* Check-In Button (Top) */}
+      {!isCheckedIn && (
+        <div className="mb-6">
           <Dialog open={showCheckInDialog} onOpenChange={setShowCheckInDialog}>
             <DialogTrigger asChild>
               <Button 
@@ -164,7 +138,82 @@ export default function PointageScreen() {
               </div>
             </DialogContent>
           </Dialog>
-        ) : (
+        </div>
+      )}
+
+      {/* Check-In History Card (when checked out) */}
+      {!isCheckedIn && (
+        <Card className="mb-6">
+          <CardContent className="pt-6">
+            <h3 className="text-lg font-medium text-gray-900 mb-4">Recent Check-ins</h3>
+            {historyEntries.length === 0 ? (
+              <div className="text-center text-gray-500 py-8">
+                <Clock className="mx-auto h-12 w-12 text-gray-300 mb-4" />
+                <p>No recent check-ins</p>
+                <p className="text-sm">Your check-in history will appear here</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {historyEntries.map((entry) => (
+                  <div key={entry.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div className="flex-1">
+                      <div className="flex items-center text-sm text-gray-600 mb-1">
+                        <span className="font-medium">{formatDateDisplay(new Date(entry.checkInTime))}</span>
+                        <span className="mx-2">•</span>
+                        <span>{formatTimeDisplay(new Date(entry.checkInTime))}</span>
+                        {entry.checkOutTime && (
+                          <>
+                            <span className="mx-2">→</span>
+                            <span>{formatTimeDisplay(new Date(entry.checkOutTime))}</span>
+                          </>
+                        )}
+                      </div>
+                      {entry.section && (
+                        <div className="text-xs text-gray-500 flex items-center">
+                          <MapPin className="mr-1 h-3 w-3" />
+                          {entry.section}
+                        </div>
+                      )}
+                    </div>
+                    <div className="text-sm font-medium text-primary">
+                      {entry.duration ? entry.duration.split(':').slice(0, 2).join(':') : 'Active'}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Current Session Timer */}
+      {isCheckedIn && (
+        <Card className="bg-blue-50 mb-6">
+          <CardContent className="pt-6">
+            <div className="text-center">
+              <h4 className="text-sm font-medium text-gray-700 mb-2">Current Session</h4>
+              <div className="text-3xl font-bold text-primary mb-2">{sessionTimer}</div>
+              <p className="text-sm text-gray-600">
+                Started at {new Date(activeEntry!.checkInTime).toLocaleTimeString('en-US', { 
+                  hour: '2-digit', 
+                  minute: '2-digit',
+                  hour12: false
+                })}
+              </p>
+              {activeEntry!.section && (
+                <p className="text-sm text-gray-500 flex items-center justify-center mt-1">
+                  <MapPin className="mr-1 h-3 w-3" />
+                  {activeEntry!.section}
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Check Out Button (when checked in) */}
+      {isCheckedIn && (
+        <div className="mt-6">
           <Button 
             onClick={handleCheckOut}
             className="w-full bg-orange-500 hover:bg-orange-600 text-white py-4 px-6 h-auto font-medium shadow-md transition-colors duration-200"
@@ -172,30 +221,8 @@ export default function PointageScreen() {
             <LogOut className="mr-3 h-5 w-5" />
             Check Out
           </Button>
-        )}
-      </div>
-
-      {/* Quick Actions */}
-      <div className="mt-8 pt-6 border-t border-gray-200">
-        <h4 className="text-sm font-medium text-gray-700 mb-4">Quick Actions</h4>
-        <div className="grid grid-cols-2 gap-3">
-          <Button 
-            variant="outline"
-            className="flex items-center justify-center py-3 px-4 h-auto"
-            onClick={() => setShowCheckInDialog(true)}
-          >
-            <StickyNote className="mr-2 h-4 w-4 text-gray-600" />
-            <span className="text-sm font-medium text-gray-700">Add Note</span>
-          </Button>
-          <Button 
-            variant="outline"
-            className="flex items-center justify-center py-3 px-4 h-auto"
-          >
-            <CalendarDays className="mr-2 h-4 w-4 text-gray-600" />
-            <span className="text-sm font-medium text-gray-700">Today</span>
-          </Button>
         </div>
-      </div>
+      )}
 
       {/* Add Section Dialog */}
       <Dialog open={showAddSection} onOpenChange={setShowAddSection}>
