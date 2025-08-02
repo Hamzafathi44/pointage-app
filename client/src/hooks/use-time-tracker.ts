@@ -4,19 +4,15 @@ import { localStorage } from "@/lib/storage";
 import { formatDuration, getDurationInMs, calculateOvertimeHours } from "@/lib/time-utils";
 
 export function useTimeTracker() {
-  const [activeEntry, setActiveEntry] = useState<TimeEntry | null>(null);
+  const [activeEntries, setActiveEntries] = useState<TimeEntry[]>([]);
+  
   useEffect(() => {
-    // Load active entry from localStorage on mount
-    const storedActiveEntry = localStorage.getActiveEntry();
-    setActiveEntry(storedActiveEntry);
+    // Load active entries from localStorage on mount
+    const storedActiveEntries = localStorage.getActiveEntries();
+    setActiveEntries(storedActiveEntries);
   }, []);
 
   const checkIn = (note?: string, section?: string) => {
-    // First check out any existing active session
-    if (activeEntry) {
-      checkOut();
-    }
-
     const newEntry: TimeEntry = {
       id: crypto.randomUUID(),
       checkInTime: new Date(),
@@ -29,21 +25,23 @@ export function useTimeTracker() {
       overtimeHours: null,
     };
 
-    setActiveEntry(newEntry);
-    localStorage.setActiveEntry(newEntry);
+    const updatedActiveEntries = [...activeEntries, newEntry];
+    setActiveEntries(updatedActiveEntries);
+    localStorage.setActiveEntries(updatedActiveEntries);
     localStorage.addTimeEntry(newEntry);
   };
 
-  const checkOut = () => {
-    if (!activeEntry) return;
+  const checkOut = (entryId: string) => {
+    const entryToCheckOut = activeEntries.find(entry => entry.id === entryId);
+    if (!entryToCheckOut) return;
 
     const checkOutTime = new Date();
-    const duration = getDurationInMs(new Date(activeEntry.checkInTime), checkOutTime);
+    const duration = getDurationInMs(new Date(entryToCheckOut.checkInTime), checkOutTime);
     const formattedDuration = formatDuration(duration);
     const { regularHours, overtimeHours } = calculateOvertimeHours(duration);
 
     const updatedEntry: TimeEntry = {
-      ...activeEntry,
+      ...entryToCheckOut,
       checkOutTime,
       isActive: false,
       duration: formattedDuration,
@@ -51,15 +49,26 @@ export function useTimeTracker() {
       overtimeHours,
     };
 
-    setActiveEntry(null);
-    localStorage.setActiveEntry(null);
-    localStorage.updateTimeEntry(activeEntry.id, updatedEntry);
+    // Update in localStorage
+    localStorage.updateTimeEntry(updatedEntry);
+    
+    // Remove from active entries
+    const updatedActiveEntries = activeEntries.filter(entry => entry.id !== entryId);
+    setActiveEntries(updatedActiveEntries);
+    localStorage.setActiveEntries(updatedActiveEntries);
   };
 
+  const checkOutAll = () => {
+    activeEntries.forEach(entry => checkOut(entry.id));
+  };
+
+  const isCheckedIn = activeEntries.length > 0;
+
   return {
-    activeEntry,
+    activeEntries,
+    isCheckedIn,
     checkIn,
     checkOut,
-    isCheckedIn: !!activeEntry,
+    checkOutAll,
   };
 }

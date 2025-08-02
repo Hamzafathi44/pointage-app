@@ -2,6 +2,7 @@ import { TimeEntry } from "@shared/schema";
 
 const STORAGE_KEY = "pointage_time_entries";
 const ACTIVE_ENTRY_KEY = "pointage_active_entry";
+const ACTIVE_ENTRIES_KEY = "pointage_active_entries";
 const SECTIONS_KEY = "pointage_sections";
 
 // Default work sections
@@ -52,17 +53,34 @@ export const localStorage = {
     }
   },
 
+  getActiveEntries(): TimeEntry[] {
+    try {
+      const data = window.localStorage.getItem(ACTIVE_ENTRIES_KEY);
+      return data ? JSON.parse(data) : [];
+    } catch {
+      return [];
+    }
+  },
+
+  setActiveEntries(entries: TimeEntry[]): void {
+    try {
+      window.localStorage.setItem(ACTIVE_ENTRIES_KEY, JSON.stringify(entries));
+    } catch (error) {
+      console.error("Failed to save active entries to localStorage:", error);
+    }
+  },
+
   addTimeEntry(entry: TimeEntry): void {
     const entries = this.getTimeEntries();
     entries.unshift(entry);
     this.setTimeEntries(entries);
   },
 
-  updateTimeEntry(id: string, updates: Partial<TimeEntry>): void {
+  updateTimeEntry(updatedEntry: TimeEntry): void {
     const entries = this.getTimeEntries();
-    const index = entries.findIndex(entry => entry.id === id);
+    const index = entries.findIndex(entry => entry.id === updatedEntry.id);
     if (index !== -1) {
-      entries[index] = { ...entries[index], ...updates };
+      entries[index] = updatedEntry;
       this.setTimeEntries(entries);
     }
   },
