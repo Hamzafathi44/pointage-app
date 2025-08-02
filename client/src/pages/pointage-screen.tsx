@@ -45,7 +45,7 @@ export default function PointageScreen() {
 
   useEffect(() => {
     const entries = localStorage.getTimeEntries();
-    setHistoryEntries(entries.slice(0, 3)); // Show last 3 entries
+    setHistoryEntries(entries.slice(0, 5)); // Show last 5 entries to show multiple sessions
   }, [isCheckedIn]); // Update history when check-in status changes
 
   const formatTimeDisplay = (date: Date) => {
@@ -145,12 +145,12 @@ export default function PointageScreen() {
       {!isCheckedIn && (
         <Card className="mb-6">
           <CardContent className="pt-6">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">Recent Check-ins</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-4">Recent Sessions</h3>
             {historyEntries.length === 0 ? (
               <div className="text-center text-gray-500 py-8">
                 <Clock className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-                <p>No recent check-ins</p>
-                <p className="text-sm">Your check-in history will appear here</p>
+                <p>No recent sessions</p>
+                <p className="text-sm">Your work sessions will appear here</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -201,7 +201,7 @@ export default function PointageScreen() {
               <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
                 <Clock className="text-2xl text-green-600" />
               </div>
-              <h3 className="text-lg font-medium text-gray-900 mb-2">Session Active</h3>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">Current Session Active</h3>
               <p className="text-sm text-gray-600 mb-3">
                 Started at {new Date(activeEntry!.checkInTime).toLocaleTimeString('en-US', { 
                   hour: '2-digit', 
@@ -223,7 +223,7 @@ export default function PointageScreen() {
               )}
               <div className="bg-white p-3 rounded-md border">
                 <p className="text-xs text-gray-600">
-                  Click "Check Out" when you finish work to calculate total hours and overtime
+                  You can check in/out multiple times per day. Each session is tracked separately.
                 </p>
               </div>
             </div>
@@ -231,16 +231,89 @@ export default function PointageScreen() {
         </Card>
       )}
 
-      {/* Check Out Button (when checked in) */}
+      {/* Action Buttons (when checked in) */}
       {isCheckedIn && (
-        <div className="mt-6">
+        <div className="mt-6 space-y-3">
           <Button 
             onClick={handleCheckOut}
             className="w-full bg-orange-500 hover:bg-orange-600 text-white py-4 px-6 h-auto font-medium shadow-md transition-colors duration-200"
           >
             <LogOut className="mr-3 h-5 w-5" />
-            Check Out
+            Check Out Current Session
           </Button>
+          
+          <div className="text-center">
+            <p className="text-xs text-gray-500 mb-2">Or start a new session:</p>
+            <Dialog open={showCheckInDialog} onOpenChange={setShowCheckInDialog}>
+              <DialogTrigger asChild>
+                <Button 
+                  variant="outline"
+                  className="w-full py-3 px-4 h-auto font-medium border-2 border-dashed border-gray-300 hover:border-green-500 hover:bg-green-50"
+                >
+                  <LogIn className="mr-2 h-4 w-4" />
+                  Start New Session
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Start New Session</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div className="p-3 bg-blue-50 rounded-md">
+                    <p className="text-sm text-blue-800">
+                      This will automatically check out your current session and start a new one.
+                    </p>
+                  </div>
+                  <div>
+                    <Label htmlFor="section">Work Section</Label>
+                    <div className="flex gap-2">
+                      <Select value={selectedSection} onValueChange={setSelectedSection}>
+                        <SelectTrigger className="flex-1">
+                          <SelectValue placeholder="Select a section" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {sections.map((section) => (
+                            <SelectItem key={section} value={section}>
+                              {section}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => setShowAddSection(true)}
+                      >
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                  <div>
+                    <Label htmlFor="note">Note (optional)</Label>
+                    <Input
+                      id="note"
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      placeholder="Add a note for this session..."
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <Button onClick={handleCheckIn} className="flex-1" disabled={!selectedSection}>
+                      Start New Session
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setShowCheckInDialog(false)}
+                      className="flex-1"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
       )}
 
