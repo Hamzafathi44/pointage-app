@@ -35,6 +35,7 @@ export class MemStorage implements IStorage {
       checkOutTime: insertEntry.checkOutTime || null,
       note: insertEntry.note || null,
       duration: insertEntry.duration || null,
+      isActive: insertEntry.isActive ?? false,
     };
     this.timeEntries.set(id, entry);
     return entry;
