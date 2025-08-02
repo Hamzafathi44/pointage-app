@@ -46,7 +46,7 @@ export default function PointageScreen() {
   useEffect(() => {
     const entries = localStorage.getTimeEntries();
     setHistoryEntries(entries.slice(0, 3)); // Show last 3 entries
-  }, []);
+  }, [isCheckedIn]); // Update history when check-in status changes
 
   const formatTimeDisplay = (date: Date) => {
     return date.toLocaleTimeString('en-US', { 
@@ -207,6 +207,11 @@ export default function PointageScreen() {
                   hour12: false
                 })}
               </p>
+              <div className="mt-2 p-2 bg-green-50 rounded-md">
+                <p className="text-xs text-green-700">
+                  ✓ Session continues counting even when app is closed
+                </p>
+              </div>
               {activeEntry!.section && (
                 <p className="text-sm text-gray-500 flex items-center justify-center mt-1">
                   <MapPin className="mr-1 h-3 w-3" />
@@ -214,16 +219,15 @@ export default function PointageScreen() {
                 </p>
               )}
               {(() => {
-                const [hours] = sessionTimer.split(':');
+                const [hours, minutes, seconds] = sessionTimer.split(':');
                 const currentHours = parseInt(hours);
                 if (currentHours >= 9) {
                   const overtimeHours = currentHours - 9;
-                  const [, minutes, seconds] = sessionTimer.split(':');
                   const overtimeTime = `${overtimeHours.toString().padStart(2, '0')}:${minutes}:${seconds}`;
                   return (
                     <div className="mt-3 p-2 bg-orange-100 rounded-md">
                       <p className="text-sm font-medium text-orange-800">Overtime: {overtimeTime}</p>
-                      <p className="text-xs text-orange-600">Working over 9 hours</p>
+                      <p className="text-xs text-orange-600">Working over 9 hours - time continues even when app is closed</p>
                     </div>
                   );
                 }

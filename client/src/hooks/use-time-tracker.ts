@@ -17,11 +17,18 @@ export function useTimeTracker() {
     let interval: NodeJS.Timeout | null = null;
 
     if (activeEntry) {
-      interval = setInterval(() => {
+      // Calculate current duration immediately when component loads
+      const updateTimer = () => {
         const checkInTime = new Date(activeEntry.checkInTime);
         const duration = getDurationInMs(checkInTime);
         setSessionTimer(formatDuration(duration));
-      }, 1000);
+      };
+      
+      // Update immediately
+      updateTimer();
+      
+      // Then update every second
+      interval = setInterval(updateTimer, 1000);
     }
 
     return () => {
