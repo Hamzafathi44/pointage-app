@@ -31,12 +31,13 @@ export function useTimeTracker() {
     };
   }, [activeEntry]);
 
-  const checkIn = (note?: string) => {
+  const checkIn = (note?: string, section?: string) => {
     const newEntry: TimeEntry = {
       id: crypto.randomUUID(),
       checkInTime: new Date(),
       checkOutTime: null,
       note: note || null,
+      section: section || null,
       isActive: true,
       duration: null,
     };

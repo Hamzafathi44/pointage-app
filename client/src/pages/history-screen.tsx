@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { LogIn, LogOut, Clock, Edit, StickyNote, ChevronDown } from "lucide-react";
+import { LogIn, LogOut, Clock, Edit, StickyNote, ChevronDown, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { TimeEntry } from "@shared/schema";
@@ -161,6 +161,13 @@ export default function HistoryScreen() {
                             <span>Check Out: {formatTimeDisplay(new Date(entry.checkOutTime))}</span>
                           </div>
                         ) : null}
+                        
+                        {entry.section && (
+                          <div className="text-xs text-gray-500 flex items-center mb-1">
+                            <MapPin className="mr-1 h-3 w-3" />
+                            {entry.section}
+                          </div>
+                        )}
                         
                         {entry.note && (
                           <div className="text-xs text-gray-500 flex items-center">

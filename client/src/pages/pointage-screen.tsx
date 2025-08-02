@@ -1,21 +1,38 @@
 import { useState } from "react";
-import { Watch, LogIn, LogOut, StickyNote, CalendarDays } from "lucide-react";
+import { Watch, LogIn, LogOut, StickyNote, CalendarDays, Plus, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTimeTracker } from "@/hooks/use-time-tracker";
+import { localStorage } from "@/lib/storage";
 
 export default function PointageScreen() {
   const { activeEntry, sessionTimer, checkIn, checkOut, isCheckedIn } = useTimeTracker();
   const [note, setNote] = useState("");
-  const [showNoteDialog, setShowNoteDialog] = useState(false);
+  const [selectedSection, setSelectedSection] = useState("");
+  const [customSection, setCustomSection] = useState("");
+  const [showCheckInDialog, setShowCheckInDialog] = useState(false);
+  const [showAddSection, setShowAddSection] = useState(false);
+  const [sections, setSections] = useState<string[]>(() => localStorage.getSections());
 
   const handleCheckIn = () => {
-    checkIn(note || undefined);
+    checkIn(note || undefined, selectedSection || undefined);
     setNote("");
-    setShowNoteDialog(false);
+    setSelectedSection("");
+    setShowCheckInDialog(false);
+  };
+
+  const handleAddSection = () => {
+    if (customSection.trim()) {
+      localStorage.addSection(customSection.trim());
+      setSections(localStorage.getSections());
+      setSelectedSection(customSection.trim());
+      setCustomSection("");
+      setShowAddSection(false);
+    }
   };
 
   const handleCheckOut = () => {
@@ -70,6 +87,12 @@ export default function PointageScreen() {
                   hour12: false
                 })}
               </p>
+              {activeEntry!.section && (
+                <p className="text-sm text-gray-500 flex items-center justify-center mt-1">
+                  <MapPin className="mr-1 h-3 w-3" />
+                  {activeEntry!.section}
+                </p>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -78,7 +101,7 @@ export default function PointageScreen() {
       {/* Action Buttons */}
       <div className="space-y-4">
         {!isCheckedIn ? (
-          <Dialog open={showNoteDialog} onOpenChange={setShowNoteDialog}>
+          <Dialog open={showCheckInDialog} onOpenChange={setShowCheckInDialog}>
             <DialogTrigger asChild>
               <Button 
                 className="w-full bg-green-600 hover:bg-green-700 text-white py-4 px-6 h-auto font-medium shadow-md transition-colors duration-200"
@@ -93,6 +116,31 @@ export default function PointageScreen() {
               </DialogHeader>
               <div className="space-y-4">
                 <div>
+                  <Label htmlFor="section">Work Section</Label>
+                  <div className="flex gap-2">
+                    <Select value={selectedSection} onValueChange={setSelectedSection}>
+                      <SelectTrigger className="flex-1">
+                        <SelectValue placeholder="Select a section" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {sections.map((section) => (
+                          <SelectItem key={section} value={section}>
+                            {section}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setShowAddSection(true)}
+                    >
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+                <div>
                   <Label htmlFor="note">Note (optional)</Label>
                   <Input
                     id="note"
@@ -102,12 +150,12 @@ export default function PointageScreen() {
                   />
                 </div>
                 <div className="flex gap-2">
-                  <Button onClick={handleCheckIn} className="flex-1">
+                  <Button onClick={handleCheckIn} className="flex-1" disabled={!selectedSection}>
                     Check In
                   </Button>
                   <Button 
                     variant="outline" 
-                    onClick={() => setShowNoteDialog(false)}
+                    onClick={() => setShowCheckInDialog(false)}
                     className="flex-1"
                   >
                     Cancel
@@ -134,7 +182,7 @@ export default function PointageScreen() {
           <Button 
             variant="outline"
             className="flex items-center justify-center py-3 px-4 h-auto"
-            onClick={() => setShowNoteDialog(true)}
+            onClick={() => setShowCheckInDialog(true)}
           >
             <StickyNote className="mr-2 h-4 w-4 text-gray-600" />
             <span className="text-sm font-medium text-gray-700">Add Note</span>
@@ -148,6 +196,41 @@ export default function PointageScreen() {
           </Button>
         </div>
       </div>
+
+      {/* Add Section Dialog */}
+      <Dialog open={showAddSection} onOpenChange={setShowAddSection}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add New Section</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="customSection">Section Name</Label>
+              <Input
+                id="customSection"
+                value={customSection}
+                onChange={(e) => setCustomSection(e.target.value)}
+                placeholder="Enter new section name..."
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={handleAddSection} className="flex-1" disabled={!customSection.trim()}>
+                Add Section
+              </Button>
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  setShowAddSection(false);
+                  setCustomSection("");
+                }}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

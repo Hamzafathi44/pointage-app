@@ -8,6 +8,7 @@ export const timeEntries = pgTable("time_entries", {
   checkInTime: timestamp("check_in_time").notNull(),
   checkOutTime: timestamp("check_out_time"),
   note: text("note"),
+  section: text("section"), // work section/location
   isActive: boolean("is_active").notNull().default(false),
   duration: text("duration"), // stored as "HH:MM:SS" format
 });
@@ -16,6 +17,7 @@ export const insertTimeEntrySchema = createInsertSchema(timeEntries).pick({
   checkInTime: true,
   checkOutTime: true,
   note: true,
+  section: true,
   isActive: true,
   duration: true,
 });
