@@ -94,14 +94,16 @@ export const localStorage = {
   },
 
   exportToCsv(entries: TimeEntry[], filename: string): void {
-    const csvHeader = "Date,Check In,Check Out,Duration,Section,Note\n";
+    const csvHeader = "Date,Check In,Check Out,Duration,Regular Hours,Overtime Hours,Section,Note\n";
     const csvContent = entries.map(entry => {
       const checkIn = new Date(entry.checkInTime).toLocaleString();
       const checkOut = entry.checkOutTime ? new Date(entry.checkOutTime).toLocaleString() : "Active";
       const duration = entry.duration || "0:00:00";
+      const regularHours = entry.regularHours || "0:00:00";
+      const overtimeHours = entry.overtimeHours || "0:00:00";
       const section = entry.section || "";
       const note = entry.note || "";
-      return `"${checkIn}","${checkOut}","${duration}","${section}","${note}"`;
+      return `"${checkIn}","${checkOut}","${duration}","${regularHours}","${overtimeHours}","${section}","${note}"`;
     }).join("\n");
     
     const csv = csvHeader + csvContent;

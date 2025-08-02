@@ -11,6 +11,8 @@ export const timeEntries = pgTable("time_entries", {
   section: text("section"), // work section/location
   isActive: boolean("is_active").notNull().default(false),
   duration: text("duration"), // stored as "HH:MM:SS" format
+  regularHours: text("regular_hours"), // hours up to 9 hours
+  overtimeHours: text("overtime_hours"), // hours over 9 hours
 });
 
 export const insertTimeEntrySchema = createInsertSchema(timeEntries).pick({
@@ -20,6 +22,8 @@ export const insertTimeEntrySchema = createInsertSchema(timeEntries).pick({
   section: true,
   isActive: true,
   duration: true,
+  regularHours: true,
+  overtimeHours: true,
 });
 
 export type InsertTimeEntry = z.infer<typeof insertTimeEntrySchema>;

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { TimeEntry } from "@shared/schema";
 import { localStorage } from "@/lib/storage";
-import { formatDuration, getDurationInMs } from "@/lib/time-utils";
+import { formatDuration, getDurationInMs, calculateOvertimeHours } from "@/lib/time-utils";
 
 export function useTimeTracker() {
   const [activeEntry, setActiveEntry] = useState<TimeEntry | null>(null);
@@ -40,6 +40,8 @@ export function useTimeTracker() {
       section: section || null,
       isActive: true,
       duration: null,
+      regularHours: null,
+      overtimeHours: null,
     };
 
     setActiveEntry(newEntry);
@@ -53,12 +55,15 @@ export function useTimeTracker() {
     const checkOutTime = new Date();
     const duration = getDurationInMs(new Date(activeEntry.checkInTime), checkOutTime);
     const formattedDuration = formatDuration(duration);
+    const { regularHours, overtimeHours } = calculateOvertimeHours(duration);
 
     const updatedEntry: TimeEntry = {
       ...activeEntry,
       checkOutTime,
       isActive: false,
       duration: formattedDuration,
+      regularHours,
+      overtimeHours,
     };
 
     setActiveEntry(null);

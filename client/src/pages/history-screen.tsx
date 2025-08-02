@@ -181,6 +181,11 @@ export default function HistoryScreen() {
                         <div className="text-lg font-bold text-primary">
                           {getEntryDuration(entry).split(':').slice(0, 2).join(':')}
                         </div>
+                        {entry.overtimeHours && entry.overtimeHours !== "00:00:00" && (
+                          <div className="text-sm font-medium text-orange-600">
+                            +{entry.overtimeHours.split(':').slice(0, 2).join(':')} OT
+                          </div>
+                        )}
                         {entry.isActive && (
                           <div className="text-xs text-gray-500 mt-1">and counting...</div>
                         )}

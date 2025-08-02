@@ -48,3 +48,22 @@ export function isThisWeek(date: Date): boolean {
   weekEnd.setDate(weekEnd.getDate() + 7);
   return date >= weekStart && date < weekEnd;
 }
+
+export function calculateOvertimeHours(durationMs: number): { regularHours: string; overtimeHours: string } {
+  const NINE_HOURS_MS = 9 * 60 * 60 * 1000; // 9 hours in milliseconds
+  
+  if (durationMs <= NINE_HOURS_MS) {
+    // No overtime
+    return {
+      regularHours: formatDuration(durationMs),
+      overtimeHours: "00:00:00"
+    };
+  } else {
+    // Has overtime
+    const overtimeMs = durationMs - NINE_HOURS_MS;
+    return {
+      regularHours: formatDuration(NINE_HOURS_MS), // Regular hours capped at 9:00:00
+      overtimeHours: formatDuration(overtimeMs)
+    };
+  }
+}
