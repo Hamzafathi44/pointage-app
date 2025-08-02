@@ -12,6 +12,11 @@ export function useTimeTracker() {
   }, []);
 
   const checkIn = (note?: string, section?: string) => {
+    // First check out any existing active session
+    if (activeEntry) {
+      checkOut();
+    }
+
     const newEntry: TimeEntry = {
       id: crypto.randomUUID(),
       checkInTime: new Date(),
