@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Watch, LogIn, LogOut, StickyNote, CalendarDays, Plus, MapPin, Clock } from "lucide-react";
+import { LogIn, LogOut, Plus, MapPin, Clock, StickyNote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -11,7 +11,7 @@ import { localStorage } from "@/lib/storage";
 import { TimeEntry } from "@shared/schema";
 
 export default function PointageScreen() {
-  const { activeEntry, sessionTimer, checkIn, checkOut, isCheckedIn } = useTimeTracker();
+  const { activeEntry, checkIn, checkOut, isCheckedIn } = useTimeTracker();
   const [note, setNote] = useState("");
   const [selectedSection, setSelectedSection] = useState("");
   const [customSection, setCustomSection] = useState("");
@@ -193,46 +193,39 @@ export default function PointageScreen() {
         </Card>
       )}
 
-      {/* Current Session Timer */}
+      {/* Active Session Status */}
       {isCheckedIn && (
-        <Card className="bg-blue-50 mb-6">
+        <Card className="bg-green-50 mb-6">
           <CardContent className="pt-6">
             <div className="text-center">
-              <h4 className="text-sm font-medium text-gray-700 mb-2">Current Session</h4>
-              <div className="text-3xl font-bold text-primary mb-2">{sessionTimer}</div>
-              <p className="text-sm text-gray-600">
+              <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
+                <Clock className="text-2xl text-green-600" />
+              </div>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">Session Active</h3>
+              <p className="text-sm text-gray-600 mb-3">
                 Started at {new Date(activeEntry!.checkInTime).toLocaleTimeString('en-US', { 
                   hour: '2-digit', 
                   minute: '2-digit',
                   hour12: false
-                })}
+                })} on {new Date(activeEntry!.checkInTime).toLocaleDateString()}
               </p>
-              <div className="mt-2 p-2 bg-green-50 rounded-md">
-                <p className="text-xs text-green-700">
-                  ✓ Session continues counting even when app is closed
+              {activeEntry!.section && (
+                <div className="flex items-center justify-center text-sm text-gray-600 mb-3">
+                  <MapPin className="mr-2 h-4 w-4" />
+                  <span className="font-medium">{activeEntry!.section}</span>
+                </div>
+              )}
+              {activeEntry!.note && (
+                <div className="flex items-center justify-center text-sm text-gray-500 mb-3">
+                  <StickyNote className="mr-2 h-4 w-4" />
+                  <span>{activeEntry!.note}</span>
+                </div>
+              )}
+              <div className="bg-white p-3 rounded-md border">
+                <p className="text-xs text-gray-600">
+                  Click "Check Out" when you finish work to calculate total hours and overtime
                 </p>
               </div>
-              {activeEntry!.section && (
-                <p className="text-sm text-gray-500 flex items-center justify-center mt-1">
-                  <MapPin className="mr-1 h-3 w-3" />
-                  {activeEntry!.section}
-                </p>
-              )}
-              {(() => {
-                const [hours, minutes, seconds] = sessionTimer.split(':');
-                const currentHours = parseInt(hours);
-                if (currentHours >= 9) {
-                  const overtimeHours = currentHours - 9;
-                  const overtimeTime = `${overtimeHours.toString().padStart(2, '0')}:${minutes}:${seconds}`;
-                  return (
-                    <div className="mt-3 p-2 bg-orange-100 rounded-md">
-                      <p className="text-sm font-medium text-orange-800">Overtime: {overtimeTime}</p>
-                      <p className="text-xs text-orange-600">Working over 9 hours - time continues even when app is closed</p>
-                    </div>
-                  );
-                }
-                return null;
-              })()}
             </div>
           </CardContent>
         </Card>

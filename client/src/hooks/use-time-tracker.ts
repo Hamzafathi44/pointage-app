@@ -5,38 +5,11 @@ import { formatDuration, getDurationInMs, calculateOvertimeHours } from "@/lib/t
 
 export function useTimeTracker() {
   const [activeEntry, setActiveEntry] = useState<TimeEntry | null>(null);
-  const [sessionTimer, setSessionTimer] = useState("00:00:00");
-
   useEffect(() => {
     // Load active entry from localStorage on mount
     const storedActiveEntry = localStorage.getActiveEntry();
     setActiveEntry(storedActiveEntry);
   }, []);
-
-  useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
-
-    if (activeEntry) {
-      // Calculate current duration immediately when component loads
-      const updateTimer = () => {
-        const checkInTime = new Date(activeEntry.checkInTime);
-        const duration = getDurationInMs(checkInTime);
-        setSessionTimer(formatDuration(duration));
-      };
-      
-      // Update immediately
-      updateTimer();
-      
-      // Then update every second
-      interval = setInterval(updateTimer, 1000);
-    }
-
-    return () => {
-      if (interval) {
-        clearInterval(interval);
-      }
-    };
-  }, [activeEntry]);
 
   const checkIn = (note?: string, section?: string) => {
     const newEntry: TimeEntry = {
@@ -80,7 +53,6 @@ export function useTimeTracker() {
 
   return {
     activeEntry,
-    sessionTimer,
     checkIn,
     checkOut,
     isCheckedIn: !!activeEntry,
