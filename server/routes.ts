@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertTimeEntrySchema } from "@shared/schema";
+import { insertTimeEntrySchema, insertEmployeeSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -75,6 +75,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get all employees
+  app.get("/api/employees", async (req, res) => {
+    try {
+      const employees = await storage.getEmployees();
+      res.json(employees);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch employees" });
+    }
+  });
+
+  // Create employee
+  app.post("/api/employees", async (req, res) => {
+    try {
+      const validatedData = insertEmployeeSchema.parse(req.body);
+      const employee = await storage.createEmployee(validatedData);
+      res.json(employee);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create employee" });
+      }
+    }
+  });
+
+  // Delete employee
+  app.delete("/api/employees/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteEmployee(id);
+      
+      if (!deleted) {
+        res.status(404).json({ message: "Employee not found" });
+        return;
+      }
+      
+      res.json({ message: "Employee deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete employee" });
+    }
+  });
+
   // Export time entries as CSV
   app.get("/api/time-entries/export", async (req, res) => {
     try {
@@ -92,13 +134,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         filteredEntries = entries.filter(entry => new Date(entry.checkInTime) >= monthAgo);
       }
       
-      const csvHeader = "Date,Check In,Check Out,Duration,Note\n";
+      const csvHeader = "Date,Check In,Check Out,Duration,Note,Employees\n";
       const csvContent = filteredEntries.map(entry => {
         const checkIn = new Date(entry.checkInTime).toLocaleString();
         const checkOut = entry.checkOutTime ? new Date(entry.checkOutTime).toLocaleString() : "Active";
         const duration = entry.duration || "0:00:00";
         const note = entry.note || "";
-        return `"${checkIn}","${checkOut}","${duration}","${note}"`;
+        const employees = entry.employeeNames ? entry.employeeNames.join("; ") : "";
+        return `"${checkIn}","${checkOut}","${duration}","${note}","${employees}"`;
       }).join("\n");
       
       const csv = csvHeader + csvContent;
