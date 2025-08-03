@@ -175,7 +175,7 @@ export default function HeuresScreen() {
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-orange-600">{getTodayOvertime()}</div>
-              <div className="text-sm text-gray-600">Overtime</div>
+              <div className="text-sm text-gray-600">Heures Supplémentaires</div>
             </div>
           </div>
         </CardContent>
@@ -189,8 +189,8 @@ export default function HeuresScreen() {
           {/* Week Progress Bar */}
           <div className="mb-4">
             <div className="flex justify-between text-sm text-gray-600 mb-2">
-              <span>{weeklyHours} hours total</span>
-              <span>{getWeeklyOvertime()} overtime</span>
+              <span>{weeklyHours} heures total</span>
+              <span>{getWeeklyOvertime()} supplémentaires</span>
             </div>
             <div className="flex justify-between text-sm text-gray-600 mb-2">
               <span>Regular: {Math.max(0, parseFloat(weeklyHours) - parseFloat(getWeeklyOvertime())).toFixed(1)} / 40 hours</span>
