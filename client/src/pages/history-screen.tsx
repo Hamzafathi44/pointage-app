@@ -50,11 +50,11 @@ export default function HistoryScreen() {
       let dateKey: string;
 
       if (isToday(date)) {
-        dateKey = `Today - ${date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+        dateKey = `Today - ${date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`;
       } else if (isYesterday(date)) {
-        dateKey = `Yesterday - ${date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+        dateKey = `Yesterday - ${date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`;
       } else {
-        dateKey = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+        dateKey = date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
       }
 
       if (!groups[dateKey]) {

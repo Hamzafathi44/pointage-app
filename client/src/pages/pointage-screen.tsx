@@ -92,7 +92,7 @@ export default function PointageScreen() {
     } else if (date.toDateString() === yesterday.toDateString()) {
       return "Yesterday";
     } else {
-      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      return date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
     }
   };
 
