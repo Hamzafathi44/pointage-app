@@ -38,7 +38,8 @@ export default function PlanningScreen() {
       ? () => fetch(`/api/work-schedules/center/${selectedCenterId}`).then(res => res.json())
       : undefined,
     enabled: !!selectedCenterId,
-    staleTime: 1 * 60 * 1000,
+    staleTime: 0, // Make cache more reactive
+    refetchInterval: 2000, // Auto-refresh every 2 seconds when focused
   });
 
   // Toggle work day mutation
@@ -62,6 +63,13 @@ export default function PlanningScreen() {
       s.employeeId === employeeId && 
       new Date(s.date).getTime() === normalizedDate.getTime()
     );
+    
+    // Debug logging
+    if (workSchedules.length > 0) {
+      console.log('Work schedules for center:', selectedCenterId, workSchedules);
+      console.log('Checking employee:', employeeId, 'for date:', normalizedDate.toISOString());
+      console.log('Found schedule:', schedule);
+    }
     
     return schedule?.isScheduled ?? false;
   };
