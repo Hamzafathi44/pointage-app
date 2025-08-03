@@ -56,6 +56,7 @@ export class MemStorage implements IStorage {
       regularHours: insertEntry.regularHours || null,
       overtimeHours: insertEntry.overtimeHours || null,
       isActive: insertEntry.isActive ?? false,
+      isModified: insertEntry.isModified ?? false,
     };
     this.timeEntries.set(id, entry);
     return entry;
