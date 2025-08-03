@@ -10,23 +10,34 @@ import { Employee } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 
 interface EmployeeSelectorProps {
+  centerId?: string;
   selectedEmployeeNames: string[];
   onEmployeeSelectionChange: (employeeNames: string[]) => void;
 }
 
-export function EmployeeSelector({ selectedEmployeeNames, onEmployeeSelectionChange }: EmployeeSelectorProps) {
+export function EmployeeSelector({ centerId, selectedEmployeeNames, onEmployeeSelectionChange }: EmployeeSelectorProps) {
   const [showAddEmployee, setShowAddEmployee] = useState(false);
   const [newEmployeeName, setNewEmployeeName] = useState("");
   const queryClient = useQueryClient();
 
   const { data: employees = [], isLoading } = useQuery<Employee[]>({
-    queryKey: ["/api/employees"],
+    queryKey: centerId ? ["/api/employees/center", centerId] : ["/api/employees"],
+    queryFn: centerId 
+      ? () => fetch(`/api/employees/center/${centerId}`).then(res => res.json())
+      : undefined,
+    enabled: !!centerId,
   });
 
   const createEmployeeMutation = useMutation({
-    mutationFn: (name: string) => apiRequest("POST", "/api/employees", { name }),
+    mutationFn: (name: string) => {
+      if (!centerId) throw new Error("Center ID is required to add employees");
+      return apiRequest("POST", "/api/employees", { name, centerId });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      if (centerId) {
+        queryClient.invalidateQueries({ queryKey: ["/api/employees/center", centerId] });
+      }
       setNewEmployeeName("");
       setShowAddEmployee(false);
     },
@@ -36,6 +47,9 @@ export function EmployeeSelector({ selectedEmployeeNames, onEmployeeSelectionCha
     mutationFn: (id: string) => apiRequest("DELETE", `/api/employees/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      if (centerId) {
+        queryClient.invalidateQueries({ queryKey: ["/api/employees/center", centerId] });
+      }
     },
   });
 
@@ -68,6 +82,16 @@ export function EmployeeSelector({ selectedEmployeeNames, onEmployeeSelectionCha
 
   const isAllSelected = employees.length > 0 && selectedEmployeeNames.length === employees.length;
   const isPartialSelected = selectedEmployeeNames.length > 0 && selectedEmployeeNames.length < employees.length;
+
+  if (!centerId) {
+    return (
+      <div className="p-3 bg-blue-50 rounded-md">
+        <p className="text-sm text-blue-800">
+          Veuillez d'abord sélectionner un centre pour voir les employés disponibles.
+        </p>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return <div className="animate-pulse">Loading employees...</div>;
