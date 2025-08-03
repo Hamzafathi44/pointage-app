@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { LogIn, LogOut, Plus, MapPin, Clock, StickyNote } from "lucide-react";
+import { LogIn, LogOut, Plus, MapPin, Clock, StickyNote, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,21 +9,24 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useTimeTracker } from "@/hooks/use-time-tracker";
 import { localStorage } from "@/lib/storage";
 import { TimeEntry } from "@shared/schema";
+import { EmployeeSelector } from "@/components/employee-selector";
 
 export default function PointageScreen() {
   const { activeEntries, checkIn, checkOut, checkOutAll, isCheckedIn } = useTimeTracker();
   const [note, setNote] = useState("");
   const [selectedSection, setSelectedSection] = useState("");
   const [customSection, setCustomSection] = useState("");
+  const [selectedEmployeeNames, setSelectedEmployeeNames] = useState<string[]>([]);
   const [showCheckInDialog, setShowCheckInDialog] = useState(false);
   const [showAddSection, setShowAddSection] = useState(false);
   const [sections, setSections] = useState<string[]>(() => localStorage.getSections());
   const [historyEntries, setHistoryEntries] = useState<TimeEntry[]>([]);
 
   const handleCheckIn = () => {
-    checkIn(note || undefined, selectedSection || undefined);
+    checkIn(note || undefined, selectedSection || undefined, selectedEmployeeNames.length > 0 ? selectedEmployeeNames : undefined);
     setNote("");
     setSelectedSection("");
+    setSelectedEmployeeNames([]);
     setShowCheckInDialog(false);
   };
 
@@ -118,6 +121,12 @@ export default function PointageScreen() {
                     </Button>
                   </div>
                 </div>
+                
+                <EmployeeSelector
+                  selectedEmployeeNames={selectedEmployeeNames}
+                  onEmployeeSelectionChange={setSelectedEmployeeNames}
+                />
+                
                 <div>
                   <Label htmlFor="note">Note (optional)</Label>
                   <Input
@@ -178,6 +187,13 @@ export default function PointageScreen() {
                           {entry.section}
                         </div>
                       )}
+                      {entry.employeeNames && entry.employeeNames.length > 0 && (
+                        <div className="text-xs text-blue-600 flex items-center mt-1">
+                          <Users className="mr-1 h-3 w-3" />
+                          {entry.employeeNames.length} employee{entry.employeeNames.length > 1 ? 's' : ''}: {entry.employeeNames.slice(0, 2).join(", ")}
+                          {entry.employeeNames.length > 2 && ` +${entry.employeeNames.length - 2} more`}
+                        </div>
+                      )}
                     </div>
                     <div className="text-right">
                       <div className="text-sm font-medium text-primary">
@@ -229,6 +245,15 @@ export default function PointageScreen() {
                         <div className="flex items-center text-sm text-gray-600 mb-1">
                           <MapPin className="mr-1 h-3 w-3" />
                           <span className="font-medium">{entry.section}</span>
+                        </div>
+                      )}
+                      {entry.employeeNames && entry.employeeNames.length > 0 && (
+                        <div className="flex items-center text-sm text-blue-600 mb-1">
+                          <Users className="mr-1 h-3 w-3" />
+                          <span className="font-medium">
+                            {entry.employeeNames.length} employee{entry.employeeNames.length > 1 ? 's' : ''}: {entry.employeeNames.slice(0, 2).join(", ")}
+                            {entry.employeeNames.length > 2 && ` +${entry.employeeNames.length - 2} more`}
+                          </span>
                         </div>
                       )}
                       {entry.note && (
@@ -312,6 +337,12 @@ export default function PointageScreen() {
                       </Button>
                     </div>
                   </div>
+                  
+                  <EmployeeSelector
+                    selectedEmployeeNames={selectedEmployeeNames}
+                    onEmployeeSelectionChange={setSelectedEmployeeNames}
+                  />
+                  
                   <div>
                     <Label htmlFor="note">Note (optional)</Label>
                     <Input

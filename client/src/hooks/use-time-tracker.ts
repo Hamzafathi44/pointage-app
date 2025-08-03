@@ -12,13 +12,14 @@ export function useTimeTracker() {
     setActiveEntries(storedActiveEntries);
   }, []);
 
-  const checkIn = (note?: string, section?: string) => {
+  const checkIn = (note?: string, section?: string, employeeNames?: string[]) => {
     const newEntry: TimeEntry = {
       id: crypto.randomUUID(),
       checkInTime: new Date(),
       checkOutTime: null,
       note: note || null,
       section: section || null,
+      employeeNames: employeeNames || null,
       isActive: true,
       duration: null,
       regularHours: null,

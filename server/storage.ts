@@ -1,4 +1,4 @@
-import { type TimeEntry, type InsertTimeEntry } from "@shared/schema";
+import { type TimeEntry, type InsertTimeEntry, type Employee, type InsertEmployee } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -7,13 +7,29 @@ export interface IStorage {
   createTimeEntry(entry: InsertTimeEntry): Promise<TimeEntry>;
   updateTimeEntry(id: string, entry: Partial<TimeEntry>): Promise<TimeEntry | undefined>;
   deleteTimeEntry(id: string): Promise<boolean>;
+  getEmployees(): Promise<Employee[]>;
+  createEmployee(employee: InsertEmployee): Promise<Employee>;
+  deleteEmployee(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
   private timeEntries: Map<string, TimeEntry>;
+  private employees: Map<string, Employee>;
 
   constructor() {
     this.timeEntries = new Map();
+    this.employees = new Map();
+    
+    // Add some default employees
+    const defaultEmployees = ["John Smith", "Jane Doe", "Mike Johnson", "Sarah Wilson", "Alex Brown"];
+    defaultEmployees.forEach(name => {
+      const id = randomUUID();
+      this.employees.set(id, {
+        id,
+        name,
+        createdAt: new Date(),
+      });
+    });
   }
 
   async getTimeEntries(): Promise<TimeEntry[]> {
@@ -35,7 +51,10 @@ export class MemStorage implements IStorage {
       checkOutTime: insertEntry.checkOutTime || null,
       note: insertEntry.note || null,
       section: insertEntry.section || null,
+      employeeNames: insertEntry.employeeNames || null,
       duration: insertEntry.duration || null,
+      regularHours: insertEntry.regularHours || null,
+      overtimeHours: insertEntry.overtimeHours || null,
       isActive: insertEntry.isActive ?? false,
     };
     this.timeEntries.set(id, entry);
@@ -53,6 +72,25 @@ export class MemStorage implements IStorage {
 
   async deleteTimeEntry(id: string): Promise<boolean> {
     return this.timeEntries.delete(id);
+  }
+
+  async getEmployees(): Promise<Employee[]> {
+    return Array.from(this.employees.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  async createEmployee(insertEmployee: InsertEmployee): Promise<Employee> {
+    const id = randomUUID();
+    const employee: Employee = {
+      id,
+      name: insertEmployee.name,
+      createdAt: new Date(),
+    };
+    this.employees.set(id, employee);
+    return employee;
+  }
+
+  async deleteEmployee(id: string): Promise<boolean> {
+    return this.employees.delete(id);
   }
 }
 
