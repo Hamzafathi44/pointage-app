@@ -12,7 +12,6 @@
   "lang": "en",
   "dir": "ltr",
   "categories": ["productivity", "business", "utilities"],
-  "prefer_related_applications": false,
   "icons": [
     {
       "src": "/icons/icon-72x72.png",
