@@ -4,7 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useTimeTracker } from "@/hooks/use-time-tracker";
-import PointageScreen from "./pointage-screen";
+import ScheduleScreen from "./schedule-screen";
 import HeuresScreen from "./heures-screen";
 import HistoryScreen from "./history-screen";
 
@@ -73,7 +73,7 @@ export default function PointageApp() {
         </div>
 
         <TabsContent value="pointage" className="mt-0">
-          <PointageScreen />
+          <ScheduleScreen />
         </TabsContent>
 
         <TabsContent value="heures" className="mt-0">
