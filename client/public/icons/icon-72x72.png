@@ -1,0 +1,38 @@
+<svg width="72" height="72" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1d4ed8;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background circle -->
+  <circle cx="36" cy="36" r="32.4" fill="url(#bg-gradient)"/>
+  
+  <!-- Clock face -->
+  <circle cx="36" cy="36" r="25.2" fill="white" stroke="#1f2937" stroke-width="2.25"/>
+  
+  <!-- Hour markers -->
+  <line x1="36" y1="16.560000000000002" x2="36" y2="13.68" stroke="#374151" stroke-width="2.25"/>
+  <line x1="45.72" y1="19.164466150430517" x2="47.160000000000004" y2="16.67031298753133" stroke="#374151" stroke-width="2.25"/>
+  <line x1="52.83553384956949" y1="26.28" x2="55.32968701246867" y2="24.840000000000003" stroke="#374151" stroke-width="2.25"/>
+  <line x1="55.44" y1="36" x2="58.32" y2="36" stroke="#374151" stroke-width="2.25"/>
+  <line x1="52.83553384956949" y1="45.72" x2="55.32968701246867" y2="47.16" stroke="#374151" stroke-width="2.25"/>
+  <line x1="45.72" y1="52.83553384956949" x2="47.160000000000004" y2="55.32968701246867" stroke="#374151" stroke-width="2.25"/>
+  <line x1="36" y1="55.44" x2="36" y2="58.32" stroke="#374151" stroke-width="2.25"/>
+  <line x1="26.280000000000005" y1="52.83553384956949" x2="24.840000000000003" y2="55.32968701246867" stroke="#374151" stroke-width="2.25"/>
+  <line x1="19.164466150430513" y1="45.72" x2="16.67031298753133" y2="47.16" stroke="#374151" stroke-width="2.25"/>
+  <line x1="16.560000000000002" y1="36" x2="13.68" y2="36" stroke="#374151" stroke-width="2.25"/>
+  <line x1="19.164466150430517" y1="26.28" x2="16.67031298753133" y2="24.839999999999996" stroke="#374151" stroke-width="2.25"/>
+  <line x1="26.279999999999994" y1="19.164466150430517" x2="24.83999999999999" y2="16.670312987531332" stroke="#374151" stroke-width="2.25"/>
+  
+  <!-- Clock hands -->
+  <!-- Hour hand pointing to 9 -->
+  <line x1="36" y1="36" x2="25.416000000000004" y2="36" stroke="#1f2937" stroke-width="3.375" stroke-linecap="round"/>
+  
+  <!-- Minute hand pointing to 3 -->
+  <line x1="36" y1="36" x2="53.64" y2="36" stroke="#1f2937" stroke-width="2.25" stroke-linecap="round"/>
+  
+  <!-- Center dot -->
+  <circle cx="36" cy="36" r="1.8" fill="#1f2937"/>
+</svg>
