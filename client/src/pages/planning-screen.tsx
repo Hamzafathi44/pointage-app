@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar, Users, MapPin } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Calendar, Users, MapPin, ChevronDown, ChevronUp, Check, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Center, Employee, WorkSchedule } from "@shared/schema";
-import { startOfWeek, addDays } from "date-fns";
+import { format, startOfWeek, addDays, isToday } from "date-fns";
 
 export default function PlanningScreen() {
   const [selectedCenterId, setSelectedCenterId] = useState<string>("");
+  const [expandedEmployeeId, setExpandedEmployeeId] = useState<string | null>(null);
 
   // Fetch centers
   const { data: centers = [] } = useQuery<Center[]>({
@@ -35,15 +38,37 @@ export default function PlanningScreen() {
     staleTime: 5 * 60 * 1000,
   });
 
-  // Generate current week days for counting work days
+  // Generate current week days
   const currentWeek = startOfWeek(new Date(), { weekStartsOn: 1 });
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(currentWeek, i));
 
-  // Count total work days for each employee (across all time, not just current week)
+  // Count total work days for each employee
   const getEmployeeTotalWorkDays = (employeeId: string): number => {
     return workSchedules.filter(schedule => 
       schedule.employeeId === employeeId && schedule.isScheduled
     ).length;
+  };
+
+  // Get specific work dates for an employee
+  const getEmployeeWorkDates = (employeeId: string): Date[] => {
+    return workSchedules
+      .filter(schedule => schedule.employeeId === employeeId && schedule.isScheduled)
+      .map(schedule => new Date(schedule.date))
+      .sort((a, b) => a.getTime() - b.getTime());
+  };
+
+  // Get this week's schedule for an employee
+  const getEmployeeWeekSchedule = (employeeId: string): { [key: string]: boolean } => {
+    const schedule: { [key: string]: boolean } = {};
+    weekDays.forEach(day => {
+      const dateStr = format(day, 'yyyy-MM-dd');
+      schedule[dateStr] = workSchedules.some(ws => 
+        ws.employeeId === employeeId && 
+        ws.isScheduled && 
+        format(new Date(ws.date), 'yyyy-MM-dd') === dateStr
+      );
+    });
+    return schedule;
   };
 
   const selectedCenter = centers.find(c => c.id === selectedCenterId);
@@ -115,36 +140,115 @@ export default function PlanningScreen() {
             ) : (
               <div className="space-y-4">
                 {/* Table Header */}
-                <div className="grid grid-cols-2 gap-4 p-3 bg-gray-50 rounded-lg font-medium text-sm text-gray-700">
+                <div className="grid grid-cols-3 gap-4 p-3 bg-gray-50 rounded-lg font-medium text-sm text-gray-700">
                   <div>Nom de l'Employé</div>
                   <div className="text-center">Nombre de Jours de Travail</div>
+                  <div className="text-right">Actions</div>
                 </div>
                 
                 {/* Employee Rows */}
                 <div className="space-y-2">
                   {employees.map((employee) => {
                     const totalWorkDays = getEmployeeTotalWorkDays(employee.id);
+                    const isExpanded = expandedEmployeeId === employee.id;
+                    const weekSchedule = getEmployeeWeekSchedule(employee.id);
+                    const workDates = getEmployeeWorkDates(employee.id);
                     
                     return (
-                      <div key={employee.id} 
-                           className="grid grid-cols-2 gap-4 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-                           data-testid={`employee-row-${employee.id}`}>
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-medium text-sm">
-                            {employee.name.charAt(0).toUpperCase()}
-                          </div>
-                          <span className="font-medium text-gray-900" data-testid={`employee-name-${employee.id}`}>
-                            {employee.name}
-                          </span>
-                        </div>
-                        <div className="text-center">
-                          <div className="inline-flex items-center gap-2">
-                            <span className="text-2xl font-bold text-primary" data-testid={`work-days-${employee.id}`}>
-                              {totalWorkDays}
+                      <div key={employee.id} className="border border-gray-200 rounded-lg overflow-hidden">
+                        {/* Main Employee Row */}
+                        <div className="grid grid-cols-3 gap-4 p-3 hover:bg-gray-50 transition-colors"
+                             data-testid={`employee-row-${employee.id}`}>
+                          <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-medium text-sm">
+                              {employee.name.charAt(0).toUpperCase()}
+                            </div>
+                            <span className="font-medium text-gray-900" data-testid={`employee-name-${employee.id}`}>
+                              {employee.name}
                             </span>
-                            <span className="text-sm text-gray-500">jours</span>
+                          </div>
+                          <div className="text-center">
+                            <div className="inline-flex items-center gap-2">
+                              <span className="text-2xl font-bold text-primary" data-testid={`work-days-${employee.id}`}>
+                                {totalWorkDays}
+                              </span>
+                              <span className="text-sm text-gray-500">jours</span>
+                            </div>
+                          </div>
+                          <div className="flex justify-end">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setExpandedEmployeeId(isExpanded ? null : employee.id)}
+                              className="flex items-center gap-1"
+                              data-testid={`expand-employee-${employee.id}`}
+                            >
+                              {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                              Détails
+                            </Button>
                           </div>
                         </div>
+
+                        {/* Expanded Details */}
+                        {isExpanded && (
+                          <div className="bg-gray-50 p-4 border-t border-gray-200">
+                            {/* Current Week Schedule */}
+                            <div className="mb-4">
+                              <h4 className="font-medium text-sm text-gray-700 mb-2">Semaine Courante:</h4>
+                              <div className="grid grid-cols-7 gap-2">
+                                {weekDays.map((day, index) => {
+                                  const dateStr = format(day, 'yyyy-MM-dd');
+                                  const isWorkDay = weekSchedule[dateStr];
+                                  const dayIsToday = isToday(day);
+                                  
+                                  return (
+                                    <div key={index} className="text-center">
+                                      <div className="text-xs text-gray-500 mb-1">
+                                        {format(day, 'EEE')}
+                                      </div>
+                                      <div className="text-xs text-gray-600 mb-1">
+                                        {format(day, 'dd/MM')}
+                                      </div>
+                                      <div className={`w-8 h-8 mx-auto rounded-full flex items-center justify-center ${
+                                        dayIsToday ? 'ring-2 ring-blue-400' : ''
+                                      } ${
+                                        isWorkDay 
+                                          ? 'bg-green-500 text-white' 
+                                          : 'bg-red-100 text-red-600'
+                                      }`}>
+                                        {isWorkDay ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+
+                            {/* All Work Days */}
+                            <div>
+                              <h4 className="font-medium text-sm text-gray-700 mb-2">
+                                Tous les Jours de Travail ({workDates.length}):
+                              </h4>
+                              {workDates.length > 0 ? (
+                                <div className="max-h-32 overflow-y-auto">
+                                  <div className="flex flex-wrap gap-1">
+                                    {workDates.map((date, index) => (
+                                      <Badge 
+                                        key={index} 
+                                        variant={isToday(date) ? "default" : "secondary"}
+                                        className="text-xs"
+                                      >
+                                        {format(date, 'dd/MM/yyyy')}
+                                      </Badge>
+                                    ))}
+                                  </div>
+                                </div>
+                              ) : (
+                                <p className="text-sm text-gray-500">Aucun jour de travail programmé</p>
+                              )}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     );
                   })}
