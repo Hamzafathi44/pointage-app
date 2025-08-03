@@ -37,13 +37,32 @@
     <!-- Service Worker Registration -->
     <script>
       if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function() {
-          navigator.serviceWorker.register('/sw.js')
-            .then(function(registration) {
-              console.log('ServiceWorker registration successful with scope: ', registration.scope);
-            }, function(err) {
-              console.log('ServiceWorker registration failed: ', err);
-            });
+        window.addEventListener('load', async function() {
+          try {
+            const registration = await navigator.serviceWorker.register('/sw.js');
+            console.log('ServiceWorker registration successful with scope: ', registration.scope);
+            
+            // Register for periodic background sync if supported
+            if ('periodicSync' in registration) {
+              const status = await navigator.permissions.query({ name: 'periodic-background-sync' });
+              if (status.state === 'granted') {
+                await registration.periodicSync.register('time-entry-periodic-sync', {
+                  minInterval: 24 * 60 * 60 * 1000, // 1 day
+                });
+                console.log('Periodic background sync registered');
+              }
+            }
+            
+            // Request notification permission for push notifications
+            if ('Notification' in window && 'PushManager' in window) {
+              if (Notification.permission === 'default') {
+                await Notification.requestPermission();
+              }
+            }
+            
+          } catch (err) {
+            console.log('ServiceWorker registration failed: ', err);
+          }
         });
       }
     </script>
