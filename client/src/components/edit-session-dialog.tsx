@@ -60,10 +60,14 @@ export function EditSessionDialog({ entry, onUpdate, onDelete }: EditSessionDial
   });
 
   const deleteMutation = useMutation({
-    mutationFn: () => apiRequest("DELETE", `/api/time-entries/${entry.id}`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/time-entries'] });
+    mutationFn: () => {
+      // Since we're using localStorage, we'll directly call the delete function
+      // instead of making an API call that might not exist
       onDelete(entry.id);
+      return Promise.resolve();
+    },
+    onSuccess: () => {
+      setOpen(false);
     },
   });
 

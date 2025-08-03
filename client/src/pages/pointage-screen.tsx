@@ -10,7 +10,7 @@ import { useTimeTracker } from "@/hooks/use-time-tracker";
 import { localStorage } from "@/lib/storage";
 import { TimeEntry, Center } from "@shared/schema";
 import { EmployeeSelector } from "@/components/employee-selector";
-import { EditNoteDialog } from "@/components/edit-note-dialog";
+
 import { EditSessionDialog } from "@/components/edit-session-dialog";
 import { useQuery } from "@tanstack/react-query";
 
@@ -111,18 +111,19 @@ export default function PointageScreen() {
             </DialogTrigger>
             <DialogContent className="max-w-md">
               <DialogHeader>
-                <DialogTitle>Check In</DialogTitle>
+                <DialogTitle>Commencer une session</DialogTitle>
               </DialogHeader>
-              <div className="space-y-3">
+              <div className="space-y-4">
+                {/* Simplified Center Selection */}
                 <div>
-                  <Label htmlFor="center">CENTRE</Label>
+                  <Label htmlFor="center" className="text-base font-medium">CENTRE</Label>
                   <Select value={selectedCenterId} onValueChange={setSelectedCenterId}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Sélectionner un centre" />
+                    <SelectTrigger className="h-12">
+                      <SelectValue placeholder="Choisir un centre de travail" />
                     </SelectTrigger>
                     <SelectContent>
                       {centers.map((center) => (
-                        <SelectItem key={center.id} value={center.id}>
+                        <SelectItem key={center.id} value={center.id} className="py-3">
                           {center.name}
                         </SelectItem>
                       ))}
@@ -130,31 +131,42 @@ export default function PointageScreen() {
                   </Select>
                 </div>
                 
-                <EmployeeSelector
-                  centerId={selectedCenterId}
-                  selectedEmployeeNames={selectedEmployeeNames}
-                  onEmployeeSelectionChange={setSelectedEmployeeNames}
-                />
+                {/* Employee Selection */}
+                {selectedCenterId && (
+                  <EmployeeSelector
+                    centerId={selectedCenterId}
+                    selectedEmployeeNames={selectedEmployeeNames}
+                    onEmployeeSelectionChange={setSelectedEmployeeNames}
+                  />
+                )}
                 
+                {/* Optional Note */}
                 <div>
-                  <Label htmlFor="note">Note (optional)</Label>
+                  <Label htmlFor="note" className="text-sm text-gray-600">Note (optionnel)</Label>
                   <Input
                     id="note"
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    placeholder="Add a note for this session..."
+                    placeholder="Ajouter une note..."
                   />
                 </div>
-                <div className="flex gap-2">
-                  <Button onClick={handleCheckIn} className="flex-1" disabled={!selectedCenterId}>
-                    Check In
+
+                {/* Action Buttons */}
+                <div className="flex gap-3 pt-2">
+                  <Button 
+                    onClick={handleCheckIn} 
+                    className="flex-1 h-12 bg-green-600 hover:bg-green-700 text-lg font-medium" 
+                    disabled={!selectedCenterId}
+                  >
+                    <LogIn className="mr-2 h-5 w-5" />
+                    Commencer
                   </Button>
                   <Button 
                     variant="outline" 
                     onClick={() => setShowCheckInDialog(false)}
-                    className="flex-1"
+                    className="h-12 px-6"
                   >
-                    Cancel
+                    Annuler
                   </Button>
                 </div>
               </div>
@@ -227,17 +239,11 @@ export default function PointageScreen() {
                         )}
                       </div>
                       {entry.checkOutTime && (
-                        <div className="flex gap-1">
-                          <EditNoteDialog 
-                            entry={entry} 
-                            onUpdateNote={handleUpdateNote}
-                          />
-                          <EditSessionDialog 
-                            entry={entry} 
-                            onUpdate={handleSessionUpdate}
-                            onDelete={handleSessionDelete}
-                          />
-                        </div>
+                        <EditSessionDialog 
+                          entry={entry} 
+                          onUpdate={handleSessionUpdate}
+                          onDelete={handleSessionDelete}
+                        />
                       )}
                     </div>
                   </div>
@@ -346,23 +352,25 @@ export default function PointageScreen() {
               </DialogTrigger>
               <DialogContent className="max-w-md">
                 <DialogHeader>
-                  <DialogTitle>Start New Session</DialogTitle>
+                  <DialogTitle>Nouvelle session</DialogTitle>
                 </DialogHeader>
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div className="p-3 bg-blue-50 rounded-md">
                     <p className="text-sm text-blue-800">
-                      You can run multiple sessions simultaneously - each will be tracked separately.
+                      Vous pouvez faire plusieurs sessions simultanément.
                     </p>
                   </div>
+                  
+                  {/* Simplified Center Selection */}
                   <div>
-                    <Label htmlFor="center">CENTRE</Label>
+                    <Label htmlFor="center" className="text-base font-medium">CENTRE</Label>
                     <Select value={selectedCenterId} onValueChange={setSelectedCenterId}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Sélectionner un centre" />
+                      <SelectTrigger className="h-12">
+                        <SelectValue placeholder="Choisir un centre de travail" />
                       </SelectTrigger>
                       <SelectContent>
                         {centers.map((center) => (
-                          <SelectItem key={center.id} value={center.id}>
+                          <SelectItem key={center.id} value={center.id} className="py-3">
                             {center.name}
                           </SelectItem>
                         ))}
@@ -370,31 +378,42 @@ export default function PointageScreen() {
                     </Select>
                   </div>
                   
-                  <EmployeeSelector
-                    centerId={selectedCenterId}
-                    selectedEmployeeNames={selectedEmployeeNames}
-                    onEmployeeSelectionChange={setSelectedEmployeeNames}
-                  />
+                  {/* Employee Selection */}
+                  {selectedCenterId && (
+                    <EmployeeSelector
+                      centerId={selectedCenterId}
+                      selectedEmployeeNames={selectedEmployeeNames}
+                      onEmployeeSelectionChange={setSelectedEmployeeNames}
+                    />
+                  )}
                   
+                  {/* Optional Note */}
                   <div>
-                    <Label htmlFor="note">Note (optional)</Label>
+                    <Label htmlFor="note" className="text-sm text-gray-600">Note (optionnel)</Label>
                     <Input
                       id="note"
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
-                      placeholder="Add a note for this session..."
+                      placeholder="Ajouter une note..."
                     />
                   </div>
-                  <div className="flex gap-2">
-                    <Button onClick={handleCheckIn} className="flex-1" disabled={!selectedCenterId}>
-                      Start New Session
+
+                  {/* Action Buttons */}
+                  <div className="flex gap-3 pt-2">
+                    <Button 
+                      onClick={handleCheckIn} 
+                      className="flex-1 h-12 bg-green-600 hover:bg-green-700 text-lg font-medium" 
+                      disabled={!selectedCenterId}
+                    >
+                      <LogIn className="mr-2 h-5 w-5" />
+                      Commencer
                     </Button>
                     <Button 
                       variant="outline" 
                       onClick={() => setShowCheckInDialog(false)}
-                      className="flex-1"
+                      className="h-12 px-6"
                     >
-                      Cancel
+                      Annuler
                     </Button>
                   </div>
                 </div>
