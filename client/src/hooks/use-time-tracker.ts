@@ -51,9 +51,9 @@ export function useTimeTracker() {
           for (const employeeName of employeeNames) {
             const employee = employees.find((emp: any) => emp.name === employeeName);
             if (employee) {
-              // Always use today's date, not the check-in time
-              const workDate = new Date();
-              workDate.setHours(0, 0, 0, 0); // Normalize to start of today
+              // Use the check-in date for marking work schedules
+              const workDate = new Date(newEntry.checkInTime);
+              workDate.setHours(0, 0, 0, 0); // Normalize to start of check-in day
               
               // Ensure work schedule is set to true for this employee
               await fetch('/api/work-schedules/ensure', {
@@ -127,9 +127,9 @@ export function useTimeTracker() {
           for (const employeeName of updatedEntry.employeeNames) {
             const employee = employees.find((emp: any) => emp.name === employeeName);
             if (employee) {
-              // Always use today's date, not the check-in time
-              const workDate = new Date();
-              workDate.setHours(0, 0, 0, 0); // Normalize to start of today
+              // Use the check-in date for marking work schedules (not check-out date)
+              const workDate = new Date(updatedEntry.checkInTime);
+              workDate.setHours(0, 0, 0, 0); // Normalize to start of check-in day
               
               // Ensure work schedule is set to true for this employee
               await fetch('/api/work-schedules/ensure', {
