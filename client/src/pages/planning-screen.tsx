@@ -93,6 +93,47 @@ export default function PlanningScreen() {
     },
   });
 
+  // Add single day for employee mutation
+  const addDayMutation = useMutation({
+    mutationFn: async ({ employeeId, date }: { employeeId: string; date: Date }) => {
+      const dateString = format(date, 'yyyy-MM-dd');
+      return await fetch('/api/work-schedules/ensure', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          employeeId,
+          centerId: selectedCenterId,
+          date: dateString,
+        }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/work-schedules/center', selectedCenterId] });
+    },
+  });
+
+  // Remove single day for employee mutation
+  const removeDayMutation = useMutation({
+    mutationFn: async ({ employeeId, date }: { employeeId: string; date: Date }) => {
+      const dateString = format(date, 'yyyy-MM-dd');
+      
+      // Find the specific schedule to delete
+      const schedule = workSchedules.find(ws => 
+        ws.employeeId === employeeId && 
+        format(new Date(ws.date), 'yyyy-MM-dd') === dateString
+      );
+      
+      if (schedule) {
+        return await fetch(`/api/work-schedules/${schedule.id}`, {
+          method: 'DELETE',
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/work-schedules/center', selectedCenterId] });
+    },
+  });
+
   // Handle session management
   const handleManageSession = () => {
     if (selectedDate && selectedEmployees.length > 0) {
@@ -383,7 +424,32 @@ export default function PlanningScreen() {
                               <span className="text-sm text-gray-500">jours</span>
                             </div>
                           </div>
-                          <div className="flex justify-end">
+                          <div className="flex justify-end gap-2">
+                            {/* Quick toggle for today */}
+                            <Button
+                              variant={monthSchedule[format(new Date(), 'yyyy-MM-dd')] ? "default" : "outline"}
+                              size="sm"
+                              onClick={() => {
+                                const today = new Date();
+                                const todayStr = format(today, 'yyyy-MM-dd');
+                                if (monthSchedule[todayStr]) {
+                                  removeDayMutation.mutate({ employeeId: employee.id, date: today });
+                                } else {
+                                  addDayMutation.mutate({ employeeId: employee.id, date: today });
+                                }
+                              }}
+                              disabled={addDayMutation.isPending || removeDayMutation.isPending}
+                              className="flex items-center gap-1"
+                              data-testid={`toggle-today-${employee.id}`}
+                              title={monthSchedule[format(new Date(), 'yyyy-MM-dd')] ? "Retirer aujourd'hui" : "Ajouter aujourd'hui"}
+                            >
+                              {monthSchedule[format(new Date(), 'yyyy-MM-dd')] ? (
+                                <X className="h-3 w-3" />
+                              ) : (
+                                <Plus className="h-3 w-3" />
+                              )}
+                              Aujourd'hui
+                            </Button>
                             <Button
                               variant="ghost"
                               size="sm"
@@ -402,9 +468,22 @@ export default function PlanningScreen() {
                           <div className="bg-gray-50 p-4 border-t border-gray-200">
                             {/* Current Month Schedule */}
                             <div className="mb-4">
-                              <h4 className="font-medium text-sm text-gray-700 mb-2">
-                                {format(currentMonth, 'MMMM yyyy')}:
-                              </h4>
+                              <div className="flex items-center justify-between mb-2">
+                                <h4 className="font-medium text-sm text-gray-700">
+                                  {format(currentMonth, 'MMMM yyyy')}:
+                                </h4>
+                                <div className="flex items-center gap-4 text-xs text-gray-500">
+                                  <div className="flex items-center gap-1">
+                                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                                    <span>Travaille</span>
+                                  </div>
+                                  <div className="flex items-center gap-1">
+                                    <div className="w-3 h-3 bg-red-100 rounded-full border border-red-300"></div>
+                                    <span>Libre</span>
+                                  </div>
+                                  <span className="text-gray-400">• Cliquez pour modifier</span>
+                                </div>
+                              </div>
                               <div className="overflow-x-auto">
                                 <div className="flex gap-2 min-w-max pb-2">
                                   {monthDays.map((day, index) => {
@@ -420,15 +499,31 @@ export default function PlanningScreen() {
                                         <div className="text-xs text-gray-600 mb-1">
                                           {format(day, 'dd/MM')}
                                         </div>
-                                        <div className={`w-8 h-8 mx-auto rounded-full flex items-center justify-center ${
-                                          dayIsToday ? 'ring-2 ring-blue-400' : ''
-                                        } ${
-                                          isWorkDay 
-                                            ? 'bg-green-500 text-white' 
-                                            : 'bg-red-100 text-red-600'
-                                        }`}>
-                                          {isWorkDay ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
-                                        </div>
+                                        <button
+                                          onClick={() => {
+                                            if (isWorkDay) {
+                                              removeDayMutation.mutate({ employeeId: employee.id, date: day });
+                                            } else {
+                                              addDayMutation.mutate({ employeeId: employee.id, date: day });
+                                            }
+                                          }}
+                                          disabled={addDayMutation.isPending || removeDayMutation.isPending}
+                                          className={`w-8 h-8 mx-auto rounded-full flex items-center justify-center transition-all hover:scale-110 ${
+                                            dayIsToday ? 'ring-2 ring-blue-400' : ''
+                                          } ${
+                                            isWorkDay 
+                                              ? 'bg-green-500 hover:bg-green-600 text-white' 
+                                              : 'bg-red-100 hover:bg-green-100 text-red-600 hover:text-green-600'
+                                          } ${
+                                            addDayMutation.isPending || removeDayMutation.isPending 
+                                              ? 'opacity-50 cursor-not-allowed' 
+                                              : 'cursor-pointer'
+                                          }`}
+                                          title={isWorkDay ? 'Cliquez pour retirer ce jour' : 'Cliquez pour ajouter ce jour'}
+                                          data-testid={`toggle-day-${employee.id}-${dateStr}`}
+                                        >
+                                          {isWorkDay ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
+                                        </button>
                                       </div>
                                     );
                                   })}
@@ -438,25 +533,62 @@ export default function PlanningScreen() {
 
                             {/* All Work Days */}
                             <div>
-                              <h4 className="font-medium text-sm text-gray-700 mb-2">
-                                Tous les Jours de Travail ({workDates.length}):
-                              </h4>
+                              <div className="flex items-center justify-between mb-2">
+                                <h4 className="font-medium text-sm text-gray-700">
+                                  Tous les Jours de Travail ({workDates.length}):
+                                </h4>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => openSessionDialog()}
+                                  className="h-6 px-2 text-xs"
+                                  data-testid={`add-days-${employee.id}`}
+                                >
+                                  <Plus className="h-3 w-3 mr-1" />
+                                  Ajouter
+                                </Button>
+                              </div>
                               {workDates.length > 0 ? (
                                 <div className="max-h-32 overflow-y-auto">
                                   <div className="flex flex-wrap gap-1">
                                     {workDates.map((date, index) => (
-                                      <Badge 
-                                        key={index} 
-                                        variant={isToday(date) ? "default" : "secondary"}
-                                        className="text-xs"
+                                      <div 
+                                        key={index}
+                                        className="flex items-center gap-1 group"
                                       >
-                                        {format(date, 'dd/MM/yyyy')}
-                                      </Badge>
+                                        <Badge 
+                                          variant={isToday(date) ? "default" : "secondary"}
+                                          className="text-xs"
+                                        >
+                                          {format(date, 'dd/MM/yyyy')}
+                                        </Badge>
+                                        <button
+                                          onClick={() => removeDayMutation.mutate({ employeeId: employee.id, date })}
+                                          disabled={removeDayMutation.isPending}
+                                          className="opacity-0 group-hover:opacity-100 transition-opacity ml-1 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-full p-0.5"
+                                          title="Supprimer ce jour"
+                                          data-testid={`remove-day-${employee.id}-${format(date, 'yyyy-MM-dd')}`}
+                                        >
+                                          <X className="h-3 w-3" />
+                                        </button>
+                                      </div>
                                     ))}
                                   </div>
                                 </div>
                               ) : (
-                                <p className="text-sm text-gray-500">Aucun jour de travail programmé</p>
+                                <div className="text-center py-4">
+                                  <p className="text-sm text-gray-500 mb-2">Aucun jour de travail programmé</p>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => openSessionDialog()}
+                                    className="text-xs"
+                                    data-testid={`add-first-days-${employee.id}`}
+                                  >
+                                    <Plus className="h-3 w-3 mr-1" />
+                                    Ajouter des jours
+                                  </Button>
+                                </div>
                               )}
                             </div>
                           </div>
