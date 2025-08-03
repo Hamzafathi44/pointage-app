@@ -33,7 +33,7 @@ export function useTimeTracker() {
     localStorage.addTimeEntry(newEntry);
   };
 
-  const checkOut = (entryId: string) => {
+  const checkOut = async (entryId: string) => {
     const entryToCheckOut = activeEntries.find(entry => entry.id === entryId);
     if (!entryToCheckOut) return;
 
@@ -58,10 +58,51 @@ export function useTimeTracker() {
     const updatedActiveEntries = activeEntries.filter(entry => entry.id !== entryId);
     setActiveEntries(updatedActiveEntries);
     localStorage.setActiveEntries(updatedActiveEntries);
+
+    // Auto-create work schedule entries for employees who worked
+    if (updatedEntry.employeeNames && updatedEntry.section) {
+      try {
+        // Get the center ID by name
+        const centersResponse = await fetch('/api/centers');
+        const centers = await centersResponse.json();
+        const matchingCenter = centers.find((c: any) => c.name === updatedEntry.section);
+        
+        if (matchingCenter) {
+          // Get employees for this center
+          const employeesResponse = await fetch(`/api/employees/center/${matchingCenter.id}`);
+          const employees = await employeesResponse.json();
+          
+          // Create work schedule entries for each employee who worked
+          for (const employeeName of updatedEntry.employeeNames) {
+            const employee = employees.find((emp: any) => emp.name === employeeName);
+            if (employee) {
+              const workDate = new Date(updatedEntry.checkInTime);
+              workDate.setHours(0, 0, 0, 0); // Normalize to start of day
+              
+              // Toggle/create work schedule for this employee
+              await fetch('/api/work-schedules/toggle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  employeeId: employee.id,
+                  centerId: matchingCenter.id,
+                  date: workDate.toISOString(),
+                }),
+              });
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Failed to auto-create work schedules:', error);
+      }
+    }
   };
 
-  const checkOutAll = () => {
-    activeEntries.forEach(entry => checkOut(entry.id));
+  const checkOutAll = async () => {
+    // Process check-outs sequentially to avoid race conditions
+    for (const entry of activeEntries) {
+      await checkOut(entry.id);
+    }
   };
 
   const updateEntryNote = (entryId: string, newNote: string) => {
