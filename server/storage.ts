@@ -20,7 +20,9 @@ export interface IStorage {
   createWorkSchedule(schedule: InsertWorkSchedule): Promise<WorkSchedule>;
   updateWorkSchedule(id: string, schedule: Partial<WorkSchedule>): Promise<WorkSchedule | undefined>;
   deleteWorkSchedule(id: string): Promise<boolean>;
+  deleteWorkSchedulesByDate(date: Date): Promise<number>;
   toggleEmployeeWorkDay(employeeId: string, centerId: string, date: Date): Promise<WorkSchedule>;
+  ensureEmployeeWorkDay(employeeId: string, centerId: string, date: Date): Promise<WorkSchedule>;
 }
 
 export class MemStorage implements IStorage {
@@ -282,6 +284,30 @@ export class MemStorage implements IStorage {
         isScheduled: true,
       });
     }
+  }
+
+  async deleteWorkSchedulesByDate(date: Date): Promise<number> {
+    // Normalize date to start of day
+    const normalizedDate = new Date(date);
+    normalizedDate.setHours(0, 0, 0, 0);
+
+    // Find all schedules for this date
+    const schedulesToDelete = Array.from(this.workSchedules.values())
+      .filter(schedule => {
+        const scheduleDate = new Date(schedule.date);
+        scheduleDate.setHours(0, 0, 0, 0);
+        return scheduleDate.getTime() === normalizedDate.getTime();
+      });
+
+    // Delete each schedule
+    let deletedCount = 0;
+    for (const schedule of schedulesToDelete) {
+      if (this.workSchedules.delete(schedule.id)) {
+        deletedCount++;
+      }
+    }
+
+    return deletedCount;
   }
 }
 

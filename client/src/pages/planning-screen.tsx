@@ -3,14 +3,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Users, MapPin, ChevronDown, ChevronUp, Check, X } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { Calendar, Users, MapPin, ChevronDown, ChevronUp, Check, X, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { Center, Employee, WorkSchedule } from "@shared/schema";
-import { format, startOfWeek, addDays, isToday } from "date-fns";
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, isToday, addMonths, subMonths, isSameDay, startOfWeek, addDays } from "date-fns";
 
 export default function PlanningScreen() {
   const [selectedCenterId, setSelectedCenterId] = useState<string>("");
   const [expandedEmployeeId, setExpandedEmployeeId] = useState<string | null>(null);
+  const [currentMonth, setCurrentMonth] = useState(new Date());
+  const queryClient = useQueryClient();
 
   // Fetch centers
   const { data: centers = [] } = useQuery<Center[]>({
@@ -38,9 +41,21 @@ export default function PlanningScreen() {
     staleTime: 5 * 60 * 1000,
   });
 
-  // Generate current week days
-  const currentWeek = startOfWeek(new Date(), { weekStartsOn: 1 });
-  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(currentWeek, i));
+  // Generate month days
+  const monthStart = startOfMonth(currentMonth);
+  const monthEnd = endOfMonth(currentMonth);
+  const monthDays = eachDayOfInterval({ start: monthStart, end: monthEnd });
+
+  // Delete session mutation - removes all work schedules for a specific date
+  const deleteSessionMutation = useMutation({
+    mutationFn: async (date: Date) => {
+      const dateStr = format(date, 'yyyy-MM-dd');
+      return apiRequest("DELETE", `/api/work-schedules/session/${dateStr}`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/work-schedules/center', selectedCenterId] });
+    },
+  });
 
   // Count total work days for each employee
   const getEmployeeTotalWorkDays = (employeeId: string): number => {
@@ -57,10 +72,10 @@ export default function PlanningScreen() {
       .sort((a, b) => a.getTime() - b.getTime());
   };
 
-  // Get this week's schedule for an employee
-  const getEmployeeWeekSchedule = (employeeId: string): { [key: string]: boolean } => {
+  // Get month schedule for an employee
+  const getEmployeeMonthSchedule = (employeeId: string): { [key: string]: boolean } => {
     const schedule: { [key: string]: boolean } = {};
-    weekDays.forEach(day => {
+    monthDays.forEach(day => {
       const dateStr = format(day, 'yyyy-MM-dd');
       schedule[dateStr] = workSchedules.some(ws => 
         ws.employeeId === employeeId && 
@@ -71,6 +86,21 @@ export default function PlanningScreen() {
     return schedule;
   };
 
+  // Get employees working on a specific date
+  const getEmployeesWorkingOnDate = (date: Date): Employee[] => {
+    const dateStr = format(date, 'yyyy-MM-dd');
+    const workingEmployeeIds = workSchedules
+      .filter(ws => ws.isScheduled && format(new Date(ws.date), 'yyyy-MM-dd') === dateStr)
+      .map(ws => ws.employeeId);
+    
+    return employees.filter(emp => workingEmployeeIds.includes(emp.id));
+  };
+
+  // Navigation handlers
+  const goToPreviousMonth = () => setCurrentMonth(subMonths(currentMonth, 1));
+  const goToNextMonth = () => setCurrentMonth(addMonths(currentMonth, 1));
+  const goToCurrentMonth = () => setCurrentMonth(new Date());
+
   const selectedCenter = centers.find(c => c.id === selectedCenterId);
 
   return (
@@ -80,6 +110,55 @@ export default function PlanningScreen() {
         <Calendar className="h-6 w-6 text-primary" />
         <h1 className="text-2xl font-bold text-gray-900">Planning des Équipes</h1>
       </div>
+
+      {/* Month Navigation */}
+      {selectedCenterId && (
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={goToPreviousMonth}
+                className="flex items-center gap-2"
+                data-testid="previous-month"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                Mois précédent
+              </Button>
+              
+              <div className="text-center">
+                <h2 className="text-lg font-semibold">
+                  {format(currentMonth, 'MMMM yyyy')}
+                </h2>
+                <p className="text-sm text-gray-600">{monthDays.length} jours</p>
+              </div>
+              
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={goToCurrentMonth}
+                  className="text-sm"
+                  data-testid="current-month"
+                >
+                  Aujourd'hui
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={goToNextMonth}
+                  className="flex items-center gap-2"
+                  data-testid="next-month"
+                >
+                  Mois suivant
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Section 1: Center Selection */}
@@ -151,7 +230,7 @@ export default function PlanningScreen() {
                   {employees.map((employee) => {
                     const totalWorkDays = getEmployeeTotalWorkDays(employee.id);
                     const isExpanded = expandedEmployeeId === employee.id;
-                    const weekSchedule = getEmployeeWeekSchedule(employee.id);
+                    const monthSchedule = getEmployeeMonthSchedule(employee.id);
                     const workDates = getEmployeeWorkDates(employee.id);
                     
                     return (
@@ -192,35 +271,39 @@ export default function PlanningScreen() {
                         {/* Expanded Details */}
                         {isExpanded && (
                           <div className="bg-gray-50 p-4 border-t border-gray-200">
-                            {/* Current Week Schedule */}
+                            {/* Current Month Schedule */}
                             <div className="mb-4">
-                              <h4 className="font-medium text-sm text-gray-700 mb-2">Semaine Courante:</h4>
-                              <div className="grid grid-cols-7 gap-2">
-                                {weekDays.map((day, index) => {
-                                  const dateStr = format(day, 'yyyy-MM-dd');
-                                  const isWorkDay = weekSchedule[dateStr];
-                                  const dayIsToday = isToday(day);
-                                  
-                                  return (
-                                    <div key={index} className="text-center">
-                                      <div className="text-xs text-gray-500 mb-1">
-                                        {format(day, 'EEE')}
+                              <h4 className="font-medium text-sm text-gray-700 mb-2">
+                                {format(currentMonth, 'MMMM yyyy')}:
+                              </h4>
+                              <div className="overflow-x-auto">
+                                <div className="flex gap-2 min-w-max pb-2">
+                                  {monthDays.map((day, index) => {
+                                    const dateStr = format(day, 'yyyy-MM-dd');
+                                    const isWorkDay = monthSchedule[dateStr];
+                                    const dayIsToday = isToday(day);
+                                    
+                                    return (
+                                      <div key={index} className="flex-shrink-0 text-center">
+                                        <div className="text-xs text-gray-500 mb-1">
+                                          {format(day, 'EEE')}
+                                        </div>
+                                        <div className="text-xs text-gray-600 mb-1">
+                                          {format(day, 'dd/MM')}
+                                        </div>
+                                        <div className={`w-8 h-8 mx-auto rounded-full flex items-center justify-center ${
+                                          dayIsToday ? 'ring-2 ring-blue-400' : ''
+                                        } ${
+                                          isWorkDay 
+                                            ? 'bg-green-500 text-white' 
+                                            : 'bg-red-100 text-red-600'
+                                        }`}>
+                                          {isWorkDay ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                                        </div>
                                       </div>
-                                      <div className="text-xs text-gray-600 mb-1">
-                                        {format(day, 'dd/MM')}
-                                      </div>
-                                      <div className={`w-8 h-8 mx-auto rounded-full flex items-center justify-center ${
-                                        dayIsToday ? 'ring-2 ring-blue-400' : ''
-                                      } ${
-                                        isWorkDay 
-                                          ? 'bg-green-500 text-white' 
-                                          : 'bg-red-100 text-red-600'
-                                      }`}>
-                                        {isWorkDay ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
-                                      </div>
-                                    </div>
-                                  );
-                                })}
+                                    );
+                                  })}
+                                </div>
                               </div>
                             </div>
 
@@ -271,6 +354,83 @@ export default function PlanningScreen() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Section 3: Session Management */}
+      {selectedCenterId && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Calendar className="h-5 w-5 text-primary" />
+              Gestion des Sessions - {format(currentMonth, 'MMMM yyyy')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="text-sm text-gray-600 mb-4">
+                Cliquez sur l'icône de suppression pour supprimer tous les horaires de travail d'une date spécifique.
+              </div>
+              
+              <div className="max-h-96 overflow-y-auto">
+                <div className="space-y-2">
+                  {monthDays.map((day) => {
+                    const workingEmployees = getEmployeesWorkingOnDate(day);
+                    const dayIsToday = isToday(day);
+                    
+                    return (
+                      <div key={day.toISOString()} 
+                           className={`flex items-center justify-between p-3 border rounded-lg ${
+                             dayIsToday ? 'border-blue-400 bg-blue-50' : 'border-gray-200'
+                           } ${workingEmployees.length > 0 ? 'hover:bg-gray-50' : 'opacity-60'}`}
+                           data-testid={`session-${format(day, 'yyyy-MM-dd')}`}>
+                        <div className="flex items-center gap-3">
+                          <div className={`w-3 h-3 rounded-full ${
+                            workingEmployees.length > 0 ? 'bg-green-500' : 'bg-gray-300'
+                          }`} />
+                          <div>
+                            <div className="font-medium text-gray-900">
+                              {format(day, 'EEEE dd MMMM yyyy')}
+                              {dayIsToday && <span className="ml-2 text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">Aujourd'hui</span>}
+                            </div>
+                            <div className="text-sm text-gray-600">
+                              {workingEmployees.length > 0 
+                                ? `${workingEmployees.length} employé(s) travaillent: ${workingEmployees.map(emp => emp.name).join(', ')}`
+                                : 'Aucun employé prévu'
+                              }
+                            </div>
+                          </div>
+                        </div>
+                        
+                        {workingEmployees.length > 0 && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => deleteSessionMutation.mutate(day)}
+                            disabled={deleteSessionMutation.isPending}
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                            data-testid={`delete-session-${format(day, 'yyyy-MM-dd')}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              
+              {/* Summary */}
+              <div className="mt-4 p-4 bg-gray-50 rounded-lg">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-gray-600">Sessions avec employés:</span>
+                  <span className="font-medium">
+                    {monthDays.filter(day => getEmployeesWorkingOnDate(day).length > 0).length} sur {monthDays.length} jours
+                  </span>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
