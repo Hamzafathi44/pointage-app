@@ -51,8 +51,9 @@ export function useTimeTracker() {
           for (const employeeName of employeeNames) {
             const employee = employees.find((emp: any) => emp.name === employeeName);
             if (employee) {
-              const workDate = new Date(newEntry.checkInTime);
-              workDate.setHours(0, 0, 0, 0); // Normalize to start of day
+              // Always use today's date, not the check-in time
+              const workDate = new Date();
+              workDate.setHours(0, 0, 0, 0); // Normalize to start of today
               
               // Ensure work schedule is set to true for this employee
               await fetch('/api/work-schedules/ensure', {
@@ -67,9 +68,14 @@ export function useTimeTracker() {
             }
           }
           
-          // Invalidate work schedules cache to refresh Planning screen
+          // Invalidate work schedules cache to refresh Planning screen for this specific center
           queryClient.invalidateQueries({ 
             queryKey: ['/api/work-schedules/center', matchingCenter.id] 
+          });
+          
+          // Also invalidate all center work schedules to ensure cross-center updates
+          queryClient.invalidateQueries({ 
+            queryKey: ['/api/work-schedules/center'] 
           });
         }
       } catch (error) {
@@ -121,8 +127,9 @@ export function useTimeTracker() {
           for (const employeeName of updatedEntry.employeeNames) {
             const employee = employees.find((emp: any) => emp.name === employeeName);
             if (employee) {
-              const workDate = new Date(updatedEntry.checkInTime);
-              workDate.setHours(0, 0, 0, 0); // Normalize to start of day
+              // Always use today's date, not the check-in time
+              const workDate = new Date();
+              workDate.setHours(0, 0, 0, 0); // Normalize to start of today
               
               // Ensure work schedule is set to true for this employee
               await fetch('/api/work-schedules/ensure', {
@@ -137,9 +144,14 @@ export function useTimeTracker() {
             }
           }
           
-          // Invalidate work schedules cache to refresh Planning screen
+          // Invalidate work schedules cache to refresh Planning screen for this specific center
           queryClient.invalidateQueries({ 
             queryKey: ['/api/work-schedules/center', matchingCenter.id] 
+          });
+          
+          // Also invalidate all center work schedules to ensure cross-center updates
+          queryClient.invalidateQueries({ 
+            queryKey: ['/api/work-schedules/center'] 
           });
         }
       } catch (error) {
