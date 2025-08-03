@@ -4,7 +4,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useTimeTracker } from "@/hooks/use-time-tracker";
-import ScheduleScreen from "./schedule-screen";
+import PointageScreen from "./pointage-screen";
+import PlanningScreen from "./planning-screen";
 import HeuresScreen from "./heures-screen";
 import HistoryScreen from "./history-screen";
 
@@ -47,33 +48,44 @@ export default function PointageApp() {
       {/* Tab Navigation */}
       <Tabs defaultValue="pointage" className="w-full">
         <div className="bg-white border-b border-gray-200">
-          <TabsList className="grid w-full grid-cols-3 h-auto p-1 bg-transparent">
+          <TabsList className="grid w-full grid-cols-4 h-auto p-1 bg-transparent">
             <TabsTrigger 
               value="pointage" 
-              className="flex items-center justify-center py-3 px-4 text-center text-gray-600 font-medium transition-colors duration-200 data-[state=active]:text-primary data-[state=active]:bg-blue-50 rounded-lg"
+              className="flex items-center justify-center py-3 px-2 text-center text-gray-600 font-medium transition-colors duration-200 data-[state=active]:text-primary data-[state=active]:bg-blue-50 rounded-lg"
             >
-              <Clock className="w-4 h-4 mr-2" />
-              Jours
+              <Clock className="w-4 h-4 mr-1" />
+              <span className="text-xs">Pointage</span>
+            </TabsTrigger>
+            <TabsTrigger 
+              value="planning" 
+              className="flex items-center justify-center py-3 px-2 text-center text-gray-600 font-medium transition-colors duration-200 data-[state=active]:text-primary data-[state=active]:bg-blue-50 rounded-lg"
+            >
+              <Calendar className="w-4 h-4 mr-1" />
+              <span className="text-xs">Planning</span>
             </TabsTrigger>
             <TabsTrigger 
               value="heures" 
-              className="flex items-center justify-center py-3 px-4 text-center text-gray-600 font-medium transition-colors duration-200 data-[state=active]:text-primary data-[state=active]:bg-blue-50 rounded-lg"
+              className="flex items-center justify-center py-3 px-2 text-center text-gray-600 font-medium transition-colors duration-200 data-[state=active]:text-primary data-[state=active]:bg-blue-50 rounded-lg"
             >
-              <BarChart3 className="w-4 h-4 mr-2" />
-              Heures
+              <BarChart3 className="w-4 h-4 mr-1" />
+              <span className="text-xs">Heures</span>
             </TabsTrigger>
             <TabsTrigger 
               value="history" 
-              className="flex items-center justify-center py-3 px-4 text-center text-gray-600 font-medium transition-colors duration-200 data-[state=active]:text-primary data-[state=active]:bg-blue-50 rounded-lg"
+              className="flex items-center justify-center py-3 px-2 text-center text-gray-600 font-medium transition-colors duration-200 data-[state=active]:text-primary data-[state=active]:bg-blue-50 rounded-lg"
             >
-              <History className="w-4 h-4 mr-2" />
-              History
+              <History className="w-4 h-4 mr-1" />
+              <span className="text-xs">History</span>
             </TabsTrigger>
           </TabsList>
         </div>
 
         <TabsContent value="pointage" className="mt-0">
-          <ScheduleScreen />
+          <PointageScreen />
+        </TabsContent>
+
+        <TabsContent value="planning" className="mt-0">
+          <PlanningScreen />
         </TabsContent>
 
         <TabsContent value="heures" className="mt-0">

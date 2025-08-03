@@ -8,6 +8,21 @@ A comprehensive center-based time tracking application built with React (fronten
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes (January 2025)
+
+### Schedule Management System
+- **Date**: January 3, 2025
+- **Changes**: Added comprehensive work schedule management system
+- **Features Added**:
+  - Work schedules database schema and API endpoints
+  - Center-based employee scheduling interface
+  - Weekly calendar view with clickable day scheduling
+  - Rotated view option for better name visibility
+  - Employee work day counters (X/7 format)
+  - Separate tabs for Pointage (check-in) and Planning (scheduling)
+- **Architecture**: Extended schema with `workSchedules` table, added full CRUD operations in storage and API routes
+- **User Request**: "Hide calendar in section named with their center, show calendar with rotate version to see names, add day count for each employee"
+
 ## System Architecture
 
 ### Frontend Architecture
