@@ -35,9 +35,9 @@ export default function PointageApp() {
               })}
             </div>
             <div className="text-xs opacity-75">
-              {currentTime.toLocaleDateString('en-US', { 
-                month: 'short', 
-                day: 'numeric', 
+              {currentTime.toLocaleDateString('fr-FR', { 
+                day: '2-digit', 
+                month: '2-digit', 
                 year: 'numeric' 
               })}
             </div>
