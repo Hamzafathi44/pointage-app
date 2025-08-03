@@ -258,147 +258,87 @@ export default function PlanningScreen() {
         {/* Month Navigation */}
         {selectedCenterId && (
           <Card className="shadow-lg border-0 bg-white/90 backdrop-blur-sm">
-            <CardContent className="p-6">
+            <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <Button
                   variant="outline"
-                  size="lg"
                   onClick={goToPreviousMonth}
                   className="flex items-center gap-2 hover:bg-blue-50 border-blue-200"
                   data-testid="previous-month"
                 >
-                  <ChevronLeft className="h-5 w-5" />
-                  Mois précédent
+                  <ChevronLeft className="h-4 w-4" />
+                  Précédent
                 </Button>
                 
                 <div className="text-center">
-                  <h2 className="text-2xl font-bold text-gray-900 capitalize">
+                  <h2 className="text-xl font-bold text-gray-900 capitalize">
                     {format(currentMonth, 'MMMM yyyy')}
                   </h2>
-                  <p className="text-blue-600 font-medium">{monthDays.length} jours ce mois</p>
+                  <p className="text-blue-600 text-sm">{monthDays.length} jours</p>
                 </div>
                 
-                <div className="flex items-center gap-3">
-                  <Button
-                    variant="default"
-                    size="lg"
-                    onClick={() => openSessionDialog()}
-                    className="flex items-center gap-2 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 shadow-lg"
-                    data-testid="manage-session"
-                  >
-                    <Plus className="h-5 w-5" />
-                    Gérer Session
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    onClick={goToCurrentMonth}
-                    className="hover:bg-blue-50 border-blue-200"
-                    data-testid="current-month"
-                  >
-                    Aujourd'hui
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    onClick={goToNextMonth}
-                    className="flex items-center gap-2 hover:bg-blue-50 border-blue-200"
-                    data-testid="next-month"
-                  >
-                    Mois suivant
-                    <ChevronRight className="h-5 w-5" />
-                  </Button>
-                </div>
+                <Button
+                  variant="outline"
+                  onClick={goToNextMonth}
+                  className="flex items-center gap-2 hover:bg-blue-50 border-blue-200"
+                  data-testid="next-month"
+                >
+                  Suivant
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
               </div>
             </CardContent>
           </Card>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Center Selection */}
-          <div className="lg:col-span-1">
-            <Card className="shadow-lg border-0 bg-white/90 backdrop-blur-sm">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-xl flex items-center gap-3">
-                  <div className="p-2 bg-blue-100 rounded-lg">
-                    <MapPin className="h-6 w-6 text-blue-600" />
-                  </div>
-                  Centres de Travail
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Select value={selectedCenterId} onValueChange={setSelectedCenterId} data-testid="select-center">
-                  <SelectTrigger className="w-full h-12 text-lg border-2 border-gray-200 focus:border-blue-500">
-                    <SelectValue placeholder="Choisir un centre..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {centers.map((center) => (
-                      <SelectItem key={center.id} value={center.id}>
-                        {center.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-
-                {selectedCenter && (
-                  <div className="mt-6 p-6 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200">
-                    <h3 className="font-semibold text-blue-900 mb-3 flex items-center gap-2">
-                      <Check className="h-5 w-5 text-green-600" />
-                      Centre Actif
-                    </h3>
-                    <p className="text-blue-800 font-medium text-lg">{selectedCenter.name}</p>
-                    <div className="mt-3 flex items-center gap-2">
-                      <Users className="h-4 w-4 text-blue-600" />
-                      <span className="text-blue-600 font-medium">
-                        {employees.length} employé(s) assigné(s)
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Employee Planning Section */}
-          <div className="lg:col-span-2">
-        {/* Section 1: Center Selection */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <MapPin className="h-5 w-5 text-primary" />
-              Sélection du Centre
+        {/* Center Selection */}
+        <Card className="shadow-lg border-0 bg-white/90 backdrop-blur-sm">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-xl flex items-center gap-3">
+              <div className="p-2 bg-blue-100 rounded-lg">
+                <MapPin className="h-6 w-6 text-blue-600" />
+              </div>
+              Centres de Travail
             </CardTitle>
           </CardHeader>
           <CardContent>
             <Select value={selectedCenterId} onValueChange={setSelectedCenterId} data-testid="select-center">
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Choisir un centre de travail..." />
+              <SelectTrigger className="w-full h-12 text-lg border-2 border-gray-200 focus:border-blue-500">
+                <SelectValue placeholder="Choisir un centre..." />
               </SelectTrigger>
               <SelectContent>
                 {centers.map((center) => (
                   <SelectItem key={center.id} value={center.id}>
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4" />
-                      {center.name}
-                    </div>
+                    {center.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            
+
             {selectedCenter && (
-              <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-                <div className="flex items-center gap-2 text-blue-700">
-                  <MapPin className="h-4 w-4" />
-                  <span className="font-medium">Centre sélectionné: {selectedCenter.name}</span>
+              <div className="mt-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-semibold text-blue-900 flex items-center gap-2">
+                      <Check className="h-4 w-4 text-green-600" />
+                      {selectedCenter.name}
+                    </h3>
+                    <div className="mt-1 flex items-center gap-2">
+                      <Users className="h-3 w-3 text-blue-600" />
+                      <span className="text-blue-600 text-sm">
+                        {employees.length} employé(s)
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
           </CardContent>
         </Card>
 
-        {/* Section 2: Employee List and Work Days */}
-        <Card>
+        {/* Employee List and Work Days */}
+        {selectedCenterId && (
+          <Card className="shadow-lg border-0 bg-white/90 backdrop-blur-sm mt-6">
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
               <Users className="h-5 w-5 text-primary" />
@@ -454,32 +394,7 @@ export default function PlanningScreen() {
                               <span className="text-sm text-gray-500">jours</span>
                             </div>
                           </div>
-                          <div className="flex justify-end gap-2">
-                            {/* Quick toggle for today */}
-                            <Button
-                              variant={monthSchedule[format(new Date(), 'yyyy-MM-dd')] ? "default" : "outline"}
-                              size="sm"
-                              onClick={() => {
-                                const today = new Date();
-                                const todayStr = format(today, 'yyyy-MM-dd');
-                                if (monthSchedule[todayStr]) {
-                                  removeDayMutation.mutate({ employeeId: employee.id, date: today });
-                                } else {
-                                  addDayMutation.mutate({ employeeId: employee.id, date: today });
-                                }
-                              }}
-                              disabled={addDayMutation.isPending || removeDayMutation.isPending}
-                              className="flex items-center gap-1"
-                              data-testid={`toggle-today-${employee.id}`}
-                              title={monthSchedule[format(new Date(), 'yyyy-MM-dd')] ? "Retirer aujourd'hui" : "Ajouter aujourd'hui"}
-                            >
-                              {monthSchedule[format(new Date(), 'yyyy-MM-dd')] ? (
-                                <X className="h-3 w-3" />
-                              ) : (
-                                <Plus className="h-3 w-3" />
-                              )}
-                              Aujourd'hui
-                            </Button>
+                          <div className="flex justify-end">
                             <Button
                               variant="ghost"
                               size="sm"
@@ -488,7 +403,7 @@ export default function PlanningScreen() {
                               data-testid={`expand-employee-${employee.id}`}
                             >
                               {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                              Détails
+                              Voir Calendrier
                             </Button>
                           </div>
                         </div>
@@ -644,81 +559,8 @@ export default function PlanningScreen() {
             )}
           </CardContent>
         </Card>
-          </div>
-        </div>
+        )}
       </div>
-
-      {/* Session Management Dialog */}
-      <Dialog open={isSessionDialogOpen} onOpenChange={setIsSessionDialogOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Gérer Session de Travail</DialogTitle>
-          </DialogHeader>
-          
-          <div className="space-y-4">
-            {/* Date Selection */}
-            <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">
-                Sélectionner la Date
-              </label>
-              <CalendarComponent
-                mode="single"
-                selected={selectedDate}
-                onSelect={setSelectedDate}
-                className="rounded-md border"
-                data-testid="session-date-picker"
-              />
-            </div>
-
-            {/* Employee Selection */}
-            {selectedCenterId && (
-              <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block">
-                  Employés qui travaillent ({selectedEmployees.length} sélectionnés)
-                </label>
-                <div className="space-y-2 max-h-32 overflow-y-auto border rounded-md p-2">
-                  {employees.map((employee) => (
-                    <div key={employee.id} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={employee.id}
-                        checked={selectedEmployees.includes(employee.id)}
-                        onCheckedChange={() => handleEmployeeToggle(employee.id)}
-                        data-testid={`employee-${employee.id}`}
-                      />
-                      <label 
-                        htmlFor={employee.id} 
-                        className="text-sm text-gray-700 cursor-pointer flex-1"
-                      >
-                        {employee.name}
-                      </label>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Action Buttons */}
-            <div className="flex gap-2 pt-4">
-              <Button
-                variant="outline"
-                onClick={() => setIsSessionDialogOpen(false)}
-                className="flex-1"
-                data-testid="cancel-session"
-              >
-                Annuler
-              </Button>
-              <Button
-                onClick={handleManageSession}
-                disabled={!selectedDate || selectedEmployees.length === 0 || manageScheduleMutation.isPending}
-                className="flex-1"
-                data-testid="save-session"
-              >
-                {manageScheduleMutation.isPending ? 'Sauvegarde...' : 'Sauvegarder'}
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
