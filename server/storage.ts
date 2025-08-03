@@ -250,6 +250,39 @@ export class MemStorage implements IStorage {
       });
     }
   }
+
+  async ensureEmployeeWorkDay(employeeId: string, centerId: string, date: Date): Promise<WorkSchedule> {
+    // Normalize date to start of day
+    const normalizedDate = new Date(date);
+    normalizedDate.setHours(0, 0, 0, 0);
+
+    // Find existing schedule for this employee/center/date
+    const existingSchedule = Array.from(this.workSchedules.values())
+      .find(schedule => 
+        schedule.employeeId === employeeId && 
+        schedule.centerId === centerId && 
+        new Date(schedule.date).getTime() === normalizedDate.getTime()
+      );
+
+    if (existingSchedule) {
+      // Ensure existing schedule is set to true
+      if (!existingSchedule.isScheduled) {
+        const updated = await this.updateWorkSchedule(existingSchedule.id, {
+          isScheduled: true
+        });
+        return updated!;
+      }
+      return existingSchedule;
+    } else {
+      // Create new schedule with isScheduled: true
+      return await this.createWorkSchedule({
+        employeeId,
+        centerId,
+        date: normalizedDate,
+        isScheduled: true,
+      });
+    }
+  }
 }
 
 export const storage = new MemStorage();

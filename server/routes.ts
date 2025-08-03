@@ -241,6 +241,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ensure employee work day is scheduled (always set to true)
+  app.post("/api/work-schedules/ensure", async (req, res) => {
+    try {
+      const { employeeId, centerId, date } = req.body;
+      
+      if (!employeeId || !centerId || !date) {
+        res.status(400).json({ error: "employeeId, centerId, and date are required" });
+        return;
+      }
+
+      const schedule = await storage.ensureEmployeeWorkDay(employeeId, centerId, new Date(date));
+      res.json(schedule);
+    } catch (error) {
+      console.error("Error ensuring work day:", error);
+      res.status(500).json({ error: "Failed to ensure work day" });
+    }
+  });
+
   // Delete work schedule
   app.delete("/api/work-schedules/:id", async (req, res) => {
     try {
