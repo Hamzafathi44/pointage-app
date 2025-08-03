@@ -2,7 +2,7 @@
 
 ## Overview
 
-A time tracking application built with React (frontend) and Express.js (backend) that allows users to check in/out and monitor their work hours. The app features a mobile-first design with three main sections: time tracking (jours), hours summary, and history. Currently uses in-memory storage but is architected to support PostgreSQL database integration.
+A comprehensive center-based time tracking application built with React (frontend) and Express.js (backend) that allows users to check in/out and monitor their work hours across different work centers. The app features a mobile-first design with three main sections: time tracking (jours), hours summary, and history. Each center maintains its own employee roster, and sessions can be fully edited including time modifications, employee assignments, and complete deletion. Currently uses in-memory storage but is architected to support PostgreSQL database integration.
 
 ## User Preferences
 
@@ -34,7 +34,15 @@ Preferred communication style: Simple, everyday language.
 - `GET /api/time-entries` - Retrieve all time entries
 - `GET /api/time-entries/active` - Get currently active entry
 - `POST /api/time-entries` - Create new time entry (check-in)
-- `PATCH /api/time-entries/:id` - Update time entry (check-out)
+- `PATCH /api/time-entries/:id` - Update time entry (check-out, time modification, employee changes)
+- `DELETE /api/time-entries/:id` - Delete time entry
+- `GET /api/centers` - Retrieve all work centers
+- `POST /api/centers` - Create new work center
+- `DELETE /api/centers/:id` - Delete work center
+- `GET /api/employees` - Retrieve all employees
+- `GET /api/employees/center/:centerId` - Get employees for specific center
+- `POST /api/employees` - Create new employee (requires centerId)
+- `DELETE /api/employees/:id` - Delete employee
 
 ### Authentication & Authorization
 - Currently no authentication system implemented
