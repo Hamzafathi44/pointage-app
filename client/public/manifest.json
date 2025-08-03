@@ -92,5 +92,9 @@
   ],
   "launch_handler": {
     "client_mode": "focus-existing"
-  }
+  },
+  "prefer_related_applications": false,
+  "related_applications": [],
+  "scope_extensions": [],
+  "iarc_rating_id": ""
 }

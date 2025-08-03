@@ -124,9 +124,16 @@ self.addEventListener('sync', (event) => {
 
 // Enhanced background sync with periodic sync
 self.addEventListener('periodicsync', (event) => {
+  console.log('[SW] Periodic sync event:', event.tag);
   if (event.tag === 'time-entry-periodic-sync') {
     console.log('[SW] Periodic sync: time-entry-periodic-sync');
-    event.waitUntil(syncTimeEntries());
+    event.waitUntil(
+      syncTimeEntries().then(() => {
+        console.log('[SW] Periodic sync completed successfully');
+      }).catch((error) => {
+        console.error('[SW] Periodic sync failed:', error);
+      })
+    );
   }
 });
 
@@ -147,9 +154,8 @@ async function queueForBackgroundSync(request) {
     localStorage.setItem('offline-queue', JSON.stringify(offlineQueue));
     
     // Register for background sync
-    if ('serviceWorker' in navigator && 'sync' in ServiceWorkerRegistration.prototype) {
-      const registration = await navigator.serviceWorker.ready;
-      await registration.sync.register('time-entry-sync');
+    if ('sync' in self.registration) {
+      await self.registration.sync.register('time-entry-sync');
     }
     
     console.log('[SW] Queued request for background sync:', request.url);
