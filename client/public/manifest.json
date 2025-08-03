@@ -76,16 +76,16 @@
   ],
   "screenshots": [
     {
-      "src": "/icons/screenshot-mobile.png",
+      "src": "/icons/screenshot-mobile.svg",
       "sizes": "320x640",
-      "type": "image/png",
+      "type": "image/svg+xml",
       "form_factor": "narrow",
       "label": "Mobile view of time tracking interface"
     },
     {
-      "src": "/icons/screenshot-desktop.png",
+      "src": "/icons/screenshot-desktop.svg",
       "sizes": "1280x720",
-      "type": "image/png",
+      "type": "image/svg+xml",
       "form_factor": "wide",
       "label": "Desktop view of time tracking dashboard"
     }
