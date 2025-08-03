@@ -482,9 +482,9 @@ export default function PlanningScreen() {
             )}
           </CardContent>
         </Card>
+          </div>
+        </div>
       </div>
-
-
 
       {/* Session Management Dialog */}
       <Dialog open={isSessionDialogOpen} onOpenChange={setIsSessionDialogOpen}>
