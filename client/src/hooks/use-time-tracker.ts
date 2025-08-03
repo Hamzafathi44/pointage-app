@@ -2,9 +2,11 @@ import { useState, useEffect } from "react";
 import { TimeEntry } from "@shared/schema";
 import { localStorage } from "@/lib/storage";
 import { formatDuration, getDurationInMs, calculateOvertimeHours } from "@/lib/time-utils";
+import { useQueryClient } from "@tanstack/react-query";
 
 export function useTimeTracker() {
   const [activeEntries, setActiveEntries] = useState<TimeEntry[]>([]);
+  const queryClient = useQueryClient();
   
   useEffect(() => {
     // Load active entries from localStorage on mount
@@ -64,6 +66,11 @@ export function useTimeTracker() {
               });
             }
           }
+          
+          // Invalidate work schedules cache to refresh Planning screen
+          queryClient.invalidateQueries({ 
+            queryKey: ['/api/work-schedules/center', matchingCenter.id] 
+          });
         }
       } catch (error) {
         console.error('Failed to auto-create work schedules on check-in:', error);
@@ -129,6 +136,11 @@ export function useTimeTracker() {
               });
             }
           }
+          
+          // Invalidate work schedules cache to refresh Planning screen
+          queryClient.invalidateQueries({ 
+            queryKey: ['/api/work-schedules/center', matchingCenter.id] 
+          });
         }
       } catch (error) {
         console.error('Failed to auto-create work schedules:', error);
@@ -216,6 +228,11 @@ export function useTimeTracker() {
                 if (existingSchedule) {
                   await fetch(`/api/work-schedules/${existingSchedule.id}`, {
                     method: 'DELETE',
+                  });
+                  
+                  // Invalidate work schedules cache to refresh Planning screen
+                  queryClient.invalidateQueries({ 
+                    queryKey: ['/api/work-schedules/center', matchingCenter.id] 
                   });
                 }
               }
