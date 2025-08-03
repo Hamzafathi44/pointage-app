@@ -10,6 +10,22 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes (January 2025)
 
+### Comprehensive Menu System & Individual Day Management
+- **Date**: January 3, 2025 (Latest)
+- **Changes**: Added comprehensive menu system with settings and individual day management
+- **Features Added**:
+  - Hamburger menu with Settings panel
+  - Individual day add/remove functionality for employees
+  - Quick "Today" toggle buttons for each employee
+  - Clickable calendar days for instant scheduling
+  - Dark/Light theme toggle with persistence
+  - FAQ, Help, and About sections
+  - History deletion with confirmation dialog
+  - Version display (v2.1.0) in footer and menu
+  - Improved dark mode support throughout app
+- **Architecture**: Enhanced UI with Sheet component, added theme management, improved responsive design
+- **User Request**: "add asection of menu and let option in it doing a code for add a day to employer and for hours andd for delete the history or session plus show in the down app version + faq +help + theme an light + about"
+
 ### Schedule Management System
 - **Date**: January 3, 2025
 - **Changes**: Added comprehensive work schedule management system
