@@ -51,9 +51,9 @@ export function useTimeTracker() {
           for (const employeeName of employeeNames) {
             const employee = employees.find((emp: any) => emp.name === employeeName);
             if (employee) {
-              // Use the check-in date for marking work schedules (local timezone)
+              // Use the check-in date for marking work schedules (prevent timezone shift)
               const workDate = new Date(newEntry.checkInTime);
-              const localWorkDate = new Date(workDate.getFullYear(), workDate.getMonth(), workDate.getDate());
+              const dateString = `${workDate.getFullYear()}-${(workDate.getMonth() + 1).toString().padStart(2, '0')}-${workDate.getDate().toString().padStart(2, '0')}`;
               
               // Ensure work schedule is set to true for this employee
               await fetch('/api/work-schedules/ensure', {
@@ -62,7 +62,7 @@ export function useTimeTracker() {
                 body: JSON.stringify({
                   employeeId: employee.id,
                   centerId: matchingCenter.id,
-                  date: localWorkDate.toISOString(),
+                  date: dateString,
                 }),
               });
             }
@@ -127,9 +127,9 @@ export function useTimeTracker() {
           for (const employeeName of updatedEntry.employeeNames) {
             const employee = employees.find((emp: any) => emp.name === employeeName);
             if (employee) {
-              // Use the check-in date for marking work schedules (local timezone, not check-out date)
+              // Use the check-in date for marking work schedules (prevent timezone shift, not check-out date)
               const workDate = new Date(updatedEntry.checkInTime);
-              const localWorkDate = new Date(workDate.getFullYear(), workDate.getMonth(), workDate.getDate());
+              const dateString = `${workDate.getFullYear()}-${(workDate.getMonth() + 1).toString().padStart(2, '0')}-${workDate.getDate().toString().padStart(2, '0')}`;
               
               // Ensure work schedule is set to true for this employee
               await fetch('/api/work-schedules/ensure', {
@@ -138,7 +138,7 @@ export function useTimeTracker() {
                 body: JSON.stringify({
                   employeeId: employee.id,
                   centerId: matchingCenter.id,
-                  date: localWorkDate.toISOString(),
+                  date: dateString,
                 }),
               });
             }
