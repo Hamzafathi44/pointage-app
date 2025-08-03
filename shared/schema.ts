@@ -17,9 +17,16 @@ export const timeEntries = pgTable("time_entries", {
   isModified: boolean("is_modified").notNull().default(false), // indicates if note was modified after creation
 });
 
+export const centers = pgTable("centers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull().unique(),
+  createdAt: timestamp("created_at").notNull().default(sql`now()`),
+});
+
 export const employees = pgTable("employees", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
+  centerId: varchar("center_id").references(() => centers.id, { onDelete: "cascade" }).notNull(),
   createdAt: timestamp("created_at").notNull().default(sql`now()`),
 });
 
@@ -36,6 +43,11 @@ export const insertTimeEntrySchema = createInsertSchema(timeEntries).pick({
   isModified: true,
 });
 
+export const insertCenterSchema = createInsertSchema(centers).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertEmployeeSchema = createInsertSchema(employees).omit({
   id: true,
   createdAt: true,
@@ -43,5 +55,7 @@ export const insertEmployeeSchema = createInsertSchema(employees).omit({
 
 export type InsertTimeEntry = z.infer<typeof insertTimeEntrySchema>;
 export type TimeEntry = typeof timeEntries.$inferSelect;
+export type InsertCenter = z.infer<typeof insertCenterSchema>;
+export type Center = typeof centers.$inferSelect;
 export type InsertEmployee = z.infer<typeof insertEmployeeSchema>;
 export type Employee = typeof employees.$inferSelect;

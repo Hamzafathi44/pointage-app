@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertTimeEntrySchema, insertEmployeeSchema } from "@shared/schema";
+import { insertTimeEntrySchema, insertEmployeeSchema, insertCenterSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -75,6 +75,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Center routes
+  app.get("/api/centers", async (req, res) => {
+    try {
+      const centers = await storage.getCenters();
+      res.json(centers);
+    } catch (error) {
+      console.error("Error fetching centers:", error);
+      res.status(500).json({ error: "Failed to fetch centers" });
+    }
+  });
+
+  app.post("/api/centers", async (req, res) => {
+    try {
+      const data = insertCenterSchema.parse(req.body);
+      const center = await storage.createCenter(data);
+      res.status(201).json(center);
+    } catch (error) {
+      console.error("Error creating center:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: "Invalid center data", details: error.errors });
+      } else {
+        res.status(500).json({ error: "Failed to create center" });
+      }
+    }
+  });
+
+  app.delete("/api/centers/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteCenter(id);
+      if (deleted) {
+        res.status(204).send();
+      } else {
+        res.status(404).json({ error: "Center not found" });
+      }
+    } catch (error) {
+      console.error("Error deleting center:", error);
+      res.status(500).json({ error: "Failed to delete center" });
+    }
+  });
+
   // Get all employees
   app.get("/api/employees", async (req, res) => {
     try {
@@ -82,6 +123,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(employees);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch employees" });
+    }
+  });
+
+  // Get employees by center
+  app.get("/api/employees/center/:centerId", async (req, res) => {
+    try {
+      const { centerId } = req.params;
+      const employees = await storage.getEmployeesByCenter(centerId);
+      res.json(employees);
+    } catch (error) {
+      console.error("Error fetching employees by center:", error);
+      res.status(500).json({ error: "Failed to fetch employees for center" });
     }
   });
 

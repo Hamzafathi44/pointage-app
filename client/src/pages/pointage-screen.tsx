@@ -8,37 +8,33 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTimeTracker } from "@/hooks/use-time-tracker";
 import { localStorage } from "@/lib/storage";
-import { TimeEntry } from "@shared/schema";
+import { TimeEntry, Center } from "@shared/schema";
 import { EmployeeSelector } from "@/components/employee-selector";
 import { EditNoteDialog } from "@/components/edit-note-dialog";
+import { useQuery } from "@tanstack/react-query";
 
 export default function PointageScreen() {
   const { activeEntries, checkIn, checkOut, checkOutAll, isCheckedIn, updateEntryNote } = useTimeTracker();
   const [note, setNote] = useState("");
-  const [selectedSection, setSelectedSection] = useState("");
-  const [customSection, setCustomSection] = useState("");
+  const [selectedCenterId, setSelectedCenterId] = useState("");
   const [selectedEmployeeNames, setSelectedEmployeeNames] = useState<string[]>([]);
   const [showCheckInDialog, setShowCheckInDialog] = useState(false);
-  const [showAddSection, setShowAddSection] = useState(false);
-  const [sections, setSections] = useState<string[]>(() => localStorage.getSections());
   const [historyEntries, setHistoryEntries] = useState<TimeEntry[]>([]);
 
+  // Fetch centers from API
+  const { data: centers = [] } = useQuery<Center[]>({
+    queryKey: ['/api/centers'],
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
   const handleCheckIn = () => {
-    checkIn(note || undefined, selectedSection || undefined, selectedEmployeeNames.length > 0 ? selectedEmployeeNames : undefined);
+    const selectedCenter = centers.find(c => c.id === selectedCenterId);
+    const centerName = selectedCenter ? selectedCenter.name : undefined;
+    checkIn(note || undefined, centerName, selectedEmployeeNames.length > 0 ? selectedEmployeeNames : undefined);
     setNote("");
-    setSelectedSection("");
+    setSelectedCenterId("");
     setSelectedEmployeeNames([]);
     setShowCheckInDialog(false);
-  };
-
-  const handleAddSection = () => {
-    if (customSection.trim()) {
-      localStorage.addSection(customSection.trim());
-      setSections(localStorage.getSections());
-      setSelectedSection(customSection.trim());
-      setCustomSection("");
-      setShowAddSection(false);
-    }
   };
 
 
@@ -105,32 +101,23 @@ export default function PointageScreen() {
               </DialogHeader>
               <div className="space-y-3">
                 <div>
-                  <Label htmlFor="section">Work Section</Label>
-                  <div className="flex gap-2">
-                    <Select value={selectedSection} onValueChange={setSelectedSection}>
-                      <SelectTrigger className="flex-1">
-                        <SelectValue placeholder="Select a section" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {sections.map((section) => (
-                          <SelectItem key={section} value={section}>
-                            {section}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      onClick={() => setShowAddSection(true)}
-                    >
-                      <Plus className="h-4 w-4" />
-                    </Button>
-                  </div>
+                  <Label htmlFor="center">CENTRE</Label>
+                  <Select value={selectedCenterId} onValueChange={setSelectedCenterId}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Sélectionner un centre" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {centers.map((center) => (
+                        <SelectItem key={center.id} value={center.id}>
+                          {center.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 
                 <EmployeeSelector
+                  centerId={selectedCenterId}
                   selectedEmployeeNames={selectedEmployeeNames}
                   onEmployeeSelectionChange={setSelectedEmployeeNames}
                 />
@@ -145,7 +132,7 @@ export default function PointageScreen() {
                   />
                 </div>
                 <div className="flex gap-2">
-                  <Button onClick={handleCheckIn} className="flex-1" disabled={!selectedSection}>
+                  <Button onClick={handleCheckIn} className="flex-1" disabled={!selectedCenterId}>
                     Check In
                   </Button>
                   <Button 
@@ -189,7 +176,9 @@ export default function PointageScreen() {
                           </>
                         )}
                         {entry.isModified && (
-                          <AlertCircle className="ml-2 h-3 w-3 text-amber-500" title="This session has been modified" />
+                          <div title="This session has been modified">
+                            <AlertCircle className="ml-2 h-3 w-3 text-amber-500" />
+                          </div>
                         )}
                       </div>
                       {entry.section && (
@@ -338,32 +327,23 @@ export default function PointageScreen() {
                     </p>
                   </div>
                   <div>
-                    <Label htmlFor="section">Work Section</Label>
-                    <div className="flex gap-2">
-                      <Select value={selectedSection} onValueChange={setSelectedSection}>
-                        <SelectTrigger className="flex-1">
-                          <SelectValue placeholder="Select a section" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {sections.map((section) => (
-                            <SelectItem key={section} value={section}>
-                              {section}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        onClick={() => setShowAddSection(true)}
-                      >
-                        <Plus className="h-4 w-4" />
-                      </Button>
-                    </div>
+                    <Label htmlFor="center">CENTRE</Label>
+                    <Select value={selectedCenterId} onValueChange={setSelectedCenterId}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Sélectionner un centre" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {centers.map((center) => (
+                          <SelectItem key={center.id} value={center.id}>
+                            {center.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                   
                   <EmployeeSelector
+                    centerId={selectedCenterId}
                     selectedEmployeeNames={selectedEmployeeNames}
                     onEmployeeSelectionChange={setSelectedEmployeeNames}
                   />
@@ -378,7 +358,7 @@ export default function PointageScreen() {
                     />
                   </div>
                   <div className="flex gap-2">
-                    <Button onClick={handleCheckIn} className="flex-1" disabled={!selectedSection}>
+                    <Button onClick={handleCheckIn} className="flex-1" disabled={!selectedCenterId}>
                       Start New Session
                     </Button>
                     <Button 
@@ -396,40 +376,7 @@ export default function PointageScreen() {
         </div>
       )}
 
-      {/* Add Section Dialog */}
-      <Dialog open={showAddSection} onOpenChange={setShowAddSection}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Add New Section</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="customSection">Section Name</Label>
-              <Input
-                id="customSection"
-                value={customSection}
-                onChange={(e) => setCustomSection(e.target.value)}
-                placeholder="Enter new section name..."
-              />
-            </div>
-            <div className="flex gap-2">
-              <Button onClick={handleAddSection} className="flex-1" disabled={!customSection.trim()}>
-                Add Section
-              </Button>
-              <Button 
-                variant="outline" 
-                onClick={() => {
-                  setShowAddSection(false);
-                  setCustomSection("");
-                }}
-                className="flex-1"
-              >
-                Cancel
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+
     </div>
   );
 }
