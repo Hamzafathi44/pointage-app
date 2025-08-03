@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Users, MapPin, ChevronDown, ChevronUp, Check, X, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
+import { Calendar, Users, MapPin, ChevronDown, ChevronUp, Check, X, ChevronLeft, ChevronRight, Trash2, Plus, Edit } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Center, Employee, WorkSchedule } from "@shared/schema";
@@ -13,6 +16,9 @@ export default function PlanningScreen() {
   const [selectedCenterId, setSelectedCenterId] = useState<string>("");
   const [expandedEmployeeId, setExpandedEmployeeId] = useState<string | null>(null);
   const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [isSessionDialogOpen, setIsSessionDialogOpen] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [selectedEmployees, setSelectedEmployees] = useState<string[]>([]);
   const queryClient = useQueryClient();
 
   // Fetch centers
@@ -56,6 +62,67 @@ export default function PlanningScreen() {
       queryClient.invalidateQueries({ queryKey: ['/api/work-schedules/center', selectedCenterId] });
     },
   });
+
+  // Manage work schedule mutation
+  const manageScheduleMutation = useMutation({
+    mutationFn: async ({ date, employeeIds }: { date: Date; employeeIds: string[] }) => {
+      const dateString = format(date, 'yyyy-MM-dd');
+      
+      // First, delete all existing schedules for this date
+      await fetch(`/api/work-schedules/session/${dateString}`, {
+        method: 'DELETE',
+      });
+      
+      // Then create new schedules for selected employees
+      for (const employeeId of employeeIds) {
+        await fetch('/api/work-schedules/ensure', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            employeeId,
+            centerId: selectedCenterId,
+            date: dateString,
+          }),
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/work-schedules/center', selectedCenterId] });
+      setIsSessionDialogOpen(false);
+      setSelectedEmployees([]);
+    },
+  });
+
+  // Handle session management
+  const handleManageSession = () => {
+    if (selectedDate && selectedEmployees.length > 0) {
+      manageScheduleMutation.mutate({
+        date: selectedDate,
+        employeeIds: selectedEmployees,
+      });
+    }
+  };
+
+  const handleEmployeeToggle = (employeeId: string) => {
+    setSelectedEmployees(prev => 
+      prev.includes(employeeId) 
+        ? prev.filter(id => id !== employeeId)
+        : [...prev, employeeId]
+    );
+  };
+
+  const openSessionDialog = (date?: Date) => {
+    if (date) {
+      setSelectedDate(date);
+      // Pre-select employees already working on this date
+      const workingEmployees = getEmployeesWorkingOnDate(date);
+      setSelectedEmployees(workingEmployees.map(emp => emp.id));
+    } else {
+      setSelectedDate(new Date());
+      setSelectedEmployees([]);
+    }
+    setIsSessionDialogOpen(true);
+  };
 
   // Count total work days for each employee
   const getEmployeeTotalWorkDays = (employeeId: string): number => {
@@ -135,6 +202,16 @@ export default function PlanningScreen() {
               </div>
               
               <div className="flex items-center gap-2">
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={() => openSessionDialog()}
+                  className="flex items-center gap-2 bg-green-600 hover:bg-green-700"
+                  data-testid="manage-session"
+                >
+                  <Plus className="h-4 w-4" />
+                  Gérer Session
+                </Button>
                 <Button
                   variant="outline"
                   size="sm"
@@ -400,18 +477,29 @@ export default function PlanningScreen() {
                           </div>
                         </div>
                         
-                        {workingEmployees.length > 0 && (
+                        <div className="flex items-center gap-2">
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => deleteSessionMutation.mutate(day)}
-                            disabled={deleteSessionMutation.isPending}
-                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                            data-testid={`delete-session-${format(day, 'yyyy-MM-dd')}`}
+                            onClick={() => openSessionDialog(day)}
+                            className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                            data-testid={`edit-session-${format(day, 'yyyy-MM-dd')}`}
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Edit className="h-4 w-4" />
                           </Button>
-                        )}
+                          {workingEmployees.length > 0 && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => deleteSessionMutation.mutate(day)}
+                              disabled={deleteSessionMutation.isPending}
+                              className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                              data-testid={`delete-session-${format(day, 'yyyy-MM-dd')}`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     );
                   })}
@@ -431,6 +519,78 @@ export default function PlanningScreen() {
           </CardContent>
         </Card>
       )}
+
+      {/* Session Management Dialog */}
+      <Dialog open={isSessionDialogOpen} onOpenChange={setIsSessionDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Gérer Session de Travail</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {/* Date Selection */}
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-2 block">
+                Sélectionner la Date
+              </label>
+              <CalendarComponent
+                mode="single"
+                selected={selectedDate}
+                onSelect={setSelectedDate}
+                className="rounded-md border"
+                data-testid="session-date-picker"
+              />
+            </div>
+
+            {/* Employee Selection */}
+            {selectedCenterId && (
+              <div>
+                <label className="text-sm font-medium text-gray-700 mb-2 block">
+                  Employés qui travaillent ({selectedEmployees.length} sélectionnés)
+                </label>
+                <div className="space-y-2 max-h-32 overflow-y-auto border rounded-md p-2">
+                  {employees.map((employee) => (
+                    <div key={employee.id} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={employee.id}
+                        checked={selectedEmployees.includes(employee.id)}
+                        onCheckedChange={() => handleEmployeeToggle(employee.id)}
+                        data-testid={`employee-${employee.id}`}
+                      />
+                      <label 
+                        htmlFor={employee.id} 
+                        className="text-sm text-gray-700 cursor-pointer flex-1"
+                      >
+                        {employee.name}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Action Buttons */}
+            <div className="flex gap-2 pt-4">
+              <Button
+                variant="outline"
+                onClick={() => setIsSessionDialogOpen(false)}
+                className="flex-1"
+                data-testid="cancel-session"
+              >
+                Annuler
+              </Button>
+              <Button
+                onClick={handleManageSession}
+                disabled={!selectedDate || selectedEmployees.length === 0 || manageScheduleMutation.isPending}
+                className="flex-1"
+                data-testid="save-session"
+              >
+                {manageScheduleMutation.isPending ? 'Sauvegarde...' : 'Sauvegarder'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

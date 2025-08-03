@@ -251,10 +251,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return;
       }
 
-      console.log('Backend received date string:', date);
-      const parsedDate = new Date(date);
-      console.log('Backend parsed date:', parsedDate);
-      console.log('Backend date parts:', parsedDate.getDate(), parsedDate.getMonth() + 1, parsedDate.getFullYear());
+      // Handle both ISO strings and YYYY-MM-DD format
+      let parsedDate: Date;
+      if (date.includes('T')) {
+        // ISO string format
+        parsedDate = new Date(date);
+      } else {
+        // YYYY-MM-DD format - parse without timezone conversion
+        const [year, month, day] = date.split('-').map(Number);
+        parsedDate = new Date(year, month - 1, day);
+      }
 
       const schedule = await storage.ensureEmployeeWorkDay(employeeId, centerId, parsedDate);
       res.json(schedule);
