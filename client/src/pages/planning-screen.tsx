@@ -171,73 +171,125 @@ export default function PlanningScreen() {
   const selectedCenter = centers.find(c => c.id === selectedCenterId);
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <Calendar className="h-6 w-6 text-primary" />
-        <h1 className="text-2xl font-bold text-gray-900">Planning des Équipes</h1>
-      </div>
-
-      {/* Month Navigation */}
-      {selectedCenterId && (
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={goToPreviousMonth}
-                className="flex items-center gap-2"
-                data-testid="previous-month"
-              >
-                <ChevronLeft className="h-4 w-4" />
-                Mois précédent
-              </Button>
-              
-              <div className="text-center">
-                <h2 className="text-lg font-semibold">
-                  {format(currentMonth, 'MMMM yyyy')}
-                </h2>
-                <p className="text-sm text-gray-600">{monthDays.length} jours</p>
-              </div>
-              
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="default"
-                  size="sm"
-                  onClick={() => openSessionDialog()}
-                  className="flex items-center gap-2 bg-green-600 hover:bg-green-700"
-                  data-testid="manage-session"
-                >
-                  <Plus className="h-4 w-4" />
-                  Gérer Session
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={goToCurrentMonth}
-                  className="text-sm"
-                  data-testid="current-month"
-                >
-                  Aujourd'hui
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={goToNextMonth}
-                  className="flex items-center gap-2"
-                  data-testid="next-month"
-                >
-                  Mois suivant
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              </div>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-6">
+      <div className="max-w-7xl mx-auto space-y-8">
+        {/* Header */}
+        <div className="text-center">
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <div className="p-3 bg-blue-600 rounded-full">
+              <Calendar className="h-8 w-8 text-white" />
             </div>
-          </CardContent>
-        </Card>
-      )}
+            <h1 className="text-3xl font-bold text-gray-900">Planning des Équipes</h1>
+          </div>
+          <p className="text-gray-600 text-lg">Gérez les horaires et planifications de vos équipes</p>
+        </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Month Navigation */}
+        {selectedCenterId && (
+          <Card className="shadow-lg border-0 bg-white/90 backdrop-blur-sm">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={goToPreviousMonth}
+                  className="flex items-center gap-2 hover:bg-blue-50 border-blue-200"
+                  data-testid="previous-month"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                  Mois précédent
+                </Button>
+                
+                <div className="text-center">
+                  <h2 className="text-2xl font-bold text-gray-900 capitalize">
+                    {format(currentMonth, 'MMMM yyyy')}
+                  </h2>
+                  <p className="text-blue-600 font-medium">{monthDays.length} jours ce mois</p>
+                </div>
+                
+                <div className="flex items-center gap-3">
+                  <Button
+                    variant="default"
+                    size="lg"
+                    onClick={() => openSessionDialog()}
+                    className="flex items-center gap-2 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 shadow-lg"
+                    data-testid="manage-session"
+                  >
+                    <Plus className="h-5 w-5" />
+                    Gérer Session
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    onClick={goToCurrentMonth}
+                    className="hover:bg-blue-50 border-blue-200"
+                    data-testid="current-month"
+                  >
+                    Aujourd'hui
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    onClick={goToNextMonth}
+                    className="flex items-center gap-2 hover:bg-blue-50 border-blue-200"
+                    data-testid="next-month"
+                  >
+                    Mois suivant
+                    <ChevronRight className="h-5 w-5" />
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Center Selection */}
+          <div className="lg:col-span-1">
+            <Card className="shadow-lg border-0 bg-white/90 backdrop-blur-sm">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-xl flex items-center gap-3">
+                  <div className="p-2 bg-blue-100 rounded-lg">
+                    <MapPin className="h-6 w-6 text-blue-600" />
+                  </div>
+                  Centres de Travail
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Select value={selectedCenterId} onValueChange={setSelectedCenterId} data-testid="select-center">
+                  <SelectTrigger className="w-full h-12 text-lg border-2 border-gray-200 focus:border-blue-500">
+                    <SelectValue placeholder="Choisir un centre..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {centers.map((center) => (
+                      <SelectItem key={center.id} value={center.id}>
+                        {center.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
+                {selectedCenter && (
+                  <div className="mt-6 p-6 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200">
+                    <h3 className="font-semibold text-blue-900 mb-3 flex items-center gap-2">
+                      <Check className="h-5 w-5 text-green-600" />
+                      Centre Actif
+                    </h3>
+                    <p className="text-blue-800 font-medium text-lg">{selectedCenter.name}</p>
+                    <div className="mt-3 flex items-center gap-2">
+                      <Users className="h-4 w-4 text-blue-600" />
+                      <span className="text-blue-600 font-medium">
+                        {employees.length} employé(s) assigné(s)
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Employee Planning Section */}
+          <div className="lg:col-span-2">
         {/* Section 1: Center Selection */}
         <Card>
           <CardHeader>
@@ -432,93 +484,7 @@ export default function PlanningScreen() {
         </Card>
       </div>
 
-      {/* Section 3: Session Management */}
-      {selectedCenterId && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-primary" />
-              Gestion des Sessions - {format(currentMonth, 'MMMM yyyy')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="text-sm text-gray-600 mb-4">
-                Cliquez sur l'icône de suppression pour supprimer tous les horaires de travail d'une date spécifique.
-              </div>
-              
-              <div className="max-h-96 overflow-y-auto">
-                <div className="space-y-2">
-                  {monthDays.map((day) => {
-                    const workingEmployees = getEmployeesWorkingOnDate(day);
-                    const dayIsToday = isToday(day);
-                    
-                    return (
-                      <div key={day.toISOString()} 
-                           className={`flex items-center justify-between p-3 border rounded-lg ${
-                             dayIsToday ? 'border-blue-400 bg-blue-50' : 'border-gray-200'
-                           } ${workingEmployees.length > 0 ? 'hover:bg-gray-50' : 'opacity-60'}`}
-                           data-testid={`session-${format(day, 'yyyy-MM-dd')}`}>
-                        <div className="flex items-center gap-3">
-                          <div className={`w-3 h-3 rounded-full ${
-                            workingEmployees.length > 0 ? 'bg-green-500' : 'bg-gray-300'
-                          }`} />
-                          <div>
-                            <div className="font-medium text-gray-900">
-                              {format(day, 'EEEE dd MMMM yyyy')}
-                              {dayIsToday && <span className="ml-2 text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">Aujourd'hui</span>}
-                            </div>
-                            <div className="text-sm text-gray-600">
-                              {workingEmployees.length > 0 
-                                ? `${workingEmployees.length} employé(s) travaillent: ${workingEmployees.map(emp => emp.name).join(', ')}`
-                                : 'Aucun employé prévu'
-                              }
-                            </div>
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => openSessionDialog(day)}
-                            className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                            data-testid={`edit-session-${format(day, 'yyyy-MM-dd')}`}
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          {workingEmployees.length > 0 && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => deleteSessionMutation.mutate(day)}
-                              disabled={deleteSessionMutation.isPending}
-                              className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                              data-testid={`delete-session-${format(day, 'yyyy-MM-dd')}`}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-              
-              {/* Summary */}
-              <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">Sessions avec employés:</span>
-                  <span className="font-medium">
-                    {monthDays.filter(day => getEmployeesWorkingOnDate(day).length > 0).length} sur {monthDays.length} jours
-                  </span>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+
 
       {/* Session Management Dialog */}
       <Dialog open={isSessionDialogOpen} onOpenChange={setIsSessionDialogOpen}>
