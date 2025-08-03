@@ -148,135 +148,135 @@ export default function PointageApp() {
                   </SheetTitle>
                 </SheetHeader>
                 
-                <div className="mt-6 space-y-6">
-                  {/* Quick Actions */}
-                  <section>
-                    <h3 className="text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">Actions Rapides</h3>
-                    <div className="space-y-2">
-                      <Button 
-                        variant="outline" 
-                        className="w-full justify-start" 
-                        onClick={() => setIsMenuOpen(false)}
-                      >
-                        <Plus className="h-4 w-4 mr-2" />
-                        Ajouter Journée Employé
-                      </Button>
-                      <Button 
-                        variant="outline" 
-                        className="w-full justify-start"
-                        onClick={() => setIsMenuOpen(false)}
-                      >
-                        <Clock className="h-4 w-4 mr-2" />
-                        Gérer Heures
-                      </Button>
-                    </div>
-                  </section>
-
-                  <Separator />
-
-                  {/* Code Protection */}
-                  <section>
-                    <h3 className="text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">Accès Administrateur</h3>
-                    <div className="space-y-2">
-                      <Button 
-                        variant="outline" 
-                        className="w-full justify-start text-orange-600 hover:text-orange-700 hover:bg-orange-50"
-                        onClick={() => openCodeDialog("modify")}
-                      >
-                        <Edit className="h-4 w-4 mr-2" />
-                        Activer Mode Modification
-                      </Button>
-                      <Button 
-                        variant="outline" 
-                        className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
-                        onClick={() => openCodeDialog("delete")}
-                      >
-                        <Trash className="h-4 w-4 mr-2" />
-                        Activer Mode Suppression
-                      </Button>
-                      {(checkModificationAccess() || localStorage.getItem("deleteEnabled")) && (
-                        <Button 
-                          variant="outline" 
-                          className="w-full justify-start text-gray-600 hover:text-gray-700"
-                          onClick={revokeAccess}
-                        >
-                          <X className="h-4 w-4 mr-2" />
-                          Révoquer Accès
-                        </Button>
-                      )}
+                <div className="mt-6 space-y-5">
+                  {/* Admin Access Card */}
+                  <div className="bg-gradient-to-r from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 p-4 rounded-lg border border-orange-200 dark:border-orange-800">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Lock className="h-4 w-4 text-orange-600" />
+                      <h3 className="text-sm font-semibold text-orange-800 dark:text-orange-300">Accès Administrateur</h3>
                     </div>
                     
-                    {/* Access Status */}
-                    <div className="mt-3 p-2 bg-gray-50 dark:bg-gray-800 rounded-lg text-xs">
-                      <div className="flex items-center gap-2">
-                        <div className={`w-2 h-2 rounded-full ${
-                          checkModificationAccess() ? 'bg-orange-500' : 
-                          localStorage.getItem("deleteEnabled") ? 'bg-red-500' : 'bg-gray-400'
-                        }`}></div>
-                        <span className="text-gray-600 dark:text-gray-400">
-                          {checkModificationAccess() ? 'Modification activée' :
-                           localStorage.getItem("deleteEnabled") ? 'Suppression activée' : 'Accès normal'}
-                        </span>
-                      </div>
+                    <div className="grid grid-cols-2 gap-2 mb-3">
+                      <Button 
+                        size="sm"
+                        variant="outline" 
+                        className="text-orange-600 hover:text-orange-700 hover:bg-orange-100 dark:hover:bg-orange-900/30 border-orange-300"
+                        onClick={() => openCodeDialog("modify")}
+                      >
+                        <Edit className="h-3 w-3 mr-1" />
+                        Modifier
+                      </Button>
+                      <Button 
+                        size="sm"
+                        variant="outline" 
+                        className="text-red-600 hover:text-red-700 hover:bg-red-100 dark:hover:bg-red-900/30 border-red-300"
+                        onClick={() => openCodeDialog("delete")}
+                      >
+                        <Trash className="h-3 w-3 mr-1" />
+                        Supprimer
+                      </Button>
                     </div>
-                  </section>
 
-                  <Separator />
+                    {(checkModificationAccess() || localStorage.getItem("deleteEnabled")) && (
+                      <Button 
+                        size="sm"
+                        variant="outline" 
+                        className="w-full text-gray-600 hover:text-gray-700 mb-2"
+                        onClick={revokeAccess}
+                      >
+                        <X className="h-3 w-3 mr-1" />
+                        Révoquer Accès
+                      </Button>
+                    )}
+                    
+                    {/* Status Indicator */}
+                    <div className="flex items-center gap-2 p-2 bg-white/50 dark:bg-gray-800/50 rounded text-xs">
+                      <div className={`w-2 h-2 rounded-full ${
+                        checkModificationAccess() ? 'bg-orange-500' : 
+                        localStorage.getItem("deleteEnabled") ? 'bg-red-500' : 'bg-gray-400'
+                      }`}></div>
+                      <span className="text-gray-600 dark:text-gray-400">
+                        {checkModificationAccess() ? 'Modification activée' :
+                         localStorage.getItem("deleteEnabled") ? 'Suppression activée' : 'Accès normal'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Quick Actions */}
+                  <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Plus className="h-4 w-4 text-blue-600" />
+                      <h3 className="text-sm font-semibold text-blue-800 dark:text-blue-300">Actions Rapides</h3>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button 
+                        size="sm"
+                        variant="outline" 
+                        className="text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900/30 border-blue-300"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        <CalendarIcon className="h-3 w-3 mr-1" />
+                        Journée
+                      </Button>
+                      <Button 
+                        size="sm"
+                        variant="outline" 
+                        className="text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900/30 border-blue-300"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        <Clock className="h-3 w-3 mr-1" />
+                        Heures
+                      </Button>
+                    </div>
+                  </div>
 
                   {/* Data Management */}
-                  <section>
-                    <h3 className="text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">Gestion des Données</h3>
-                    <div className="space-y-2">
-                      <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
-                        <DialogTrigger asChild>
-                          <Button 
-                            variant="outline" 
-                            className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
-                          >
-                            <Trash className="h-4 w-4 mr-2" />
-                            Supprimer Historique
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                          <DialogHeader>
-                            <DialogTitle className="flex items-center gap-2">
-                              <Trash className="h-5 w-5 text-red-500" />
-                              Confirmer Suppression
-                            </DialogTitle>
-                          </DialogHeader>
-                          <Alert>
-                            <AlertDescription>
-                              Êtes-vous sûr de vouloir supprimer tout l'historique ? Cette action est irréversible et supprimera toutes vos données de pointage et sessions.
-                            </AlertDescription>
-                          </Alert>
-                          <div className="flex justify-end gap-2 mt-4">
-                            <Button 
-                              variant="outline" 
-                              onClick={() => setShowDeleteConfirm(false)}
-                            >
-                              Annuler
-                            </Button>
-                            <Button 
-                              variant="destructive" 
-                              onClick={handleDeleteHistory}
-                            >
-                              Supprimer Définitivement
-                            </Button>
-                          </div>
-                        </DialogContent>
-                      </Dialog>
+                  <div className="bg-gradient-to-r from-gray-50 to-slate-50 dark:from-gray-900/20 dark:to-slate-900/20 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <div className="flex items-center gap-2 mb-3">
+                      <FileText className="h-4 w-4 text-gray-600" />
+                      <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-300">Données</h3>
                     </div>
-                  </section>
+                    <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+                      <DialogTrigger asChild>
+                        <Button 
+                          size="sm"
+                          variant="outline" 
+                          className="w-full text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/30 border-red-300"
+                        >
+                          <Trash className="h-3 w-3 mr-1" />
+                          Supprimer Historique
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle className="flex items-center gap-2">
+                            <Trash className="h-5 w-5 text-red-500" />
+                            Confirmer Suppression
+                          </DialogTitle>
+                        </DialogHeader>
+                        <Alert>
+                          <AlertDescription>
+                            Êtes-vous sûr de vouloir supprimer tout l'historique ? Cette action est irréversible.
+                          </AlertDescription>
+                        </Alert>
+                        <div className="flex justify-end gap-2 mt-4">
+                          <Button variant="outline" onClick={() => setShowDeleteConfirm(false)}>
+                            Annuler
+                          </Button>
+                          <Button variant="destructive" onClick={handleDeleteHistory}>
+                            Supprimer
+                          </Button>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
 
-                  <Separator />
-
-                  {/* Theme */}
-                  <section>
-                    <h3 className="text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">Apparence</h3>
+                  {/* Appearance */}
+                  <div className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 p-4 rounded-lg border border-purple-200 dark:border-purple-800">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        {isDarkMode ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-                        <span className="text-sm">Mode Sombre</span>
+                        {isDarkMode ? <Moon className="h-4 w-4 text-purple-600" /> : <Sun className="h-4 w-4 text-purple-600" />}
+                        <span className="text-sm font-semibold text-purple-800 dark:text-purple-300">Mode Sombre</span>
                       </div>
                       <Switch 
                         checked={isDarkMode} 
@@ -284,18 +284,23 @@ export default function PointageApp() {
                         data-testid="theme-toggle"
                       />
                     </div>
-                  </section>
-
-                  <Separator />
+                  </div>
 
                   {/* Help & Info */}
-                  <section>
-                    <h3 className="text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">Aide & Information</h3>
-                    <div className="space-y-2">
+                  <div className="bg-gradient-to-r from-green-50 to-teal-50 dark:from-green-900/20 dark:to-teal-900/20 p-4 rounded-lg border border-green-200 dark:border-green-800">
+                    <div className="flex items-center gap-2 mb-3">
+                      <HelpCircle className="h-4 w-4 text-green-600" />
+                      <h3 className="text-sm font-semibold text-green-800 dark:text-green-300">Aide & Info</h3>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
                       <Dialog>
                         <DialogTrigger asChild>
-                          <Button variant="outline" className="w-full justify-start">
-                            <HelpCircle className="h-4 w-4 mr-2" />
+                          <Button 
+                            size="sm"
+                            variant="outline" 
+                            className="text-green-600 hover:bg-green-100 dark:hover:bg-green-900/30 border-green-300"
+                          >
+                            <HelpCircle className="h-3 w-3 mr-1" />
                             FAQ
                           </Button>
                         </DialogTrigger>
@@ -303,23 +308,23 @@ export default function PointageApp() {
                           <DialogHeader>
                             <DialogTitle>Questions Fréquentes</DialogTitle>
                           </DialogHeader>
-                          <div className="space-y-4 mt-4">
+                          <div className="space-y-3 mt-4">
                             <div>
-                              <h4 className="font-medium mb-2">Comment ajouter un employé ?</h4>
-                              <p className="text-sm text-gray-600 dark:text-gray-400">
-                                Allez dans l'onglet Planning, sélectionnez un centre, puis utilisez les boutons d'ajout pour créer de nouveaux employés.
+                              <h4 className="font-medium mb-1 text-sm">Comment ajouter un employé ?</h4>
+                              <p className="text-xs text-gray-600 dark:text-gray-400">
+                                Planning → sélectionner centre → boutons d'ajout
                               </p>
                             </div>
                             <div>
-                              <h4 className="font-medium mb-2">Comment modifier les heures ?</h4>
-                              <p className="text-sm text-gray-600 dark:text-gray-400">
-                                Dans l'onglet Heures, vous pouvez voir et ajuster les heures de travail pour chaque employé.
+                              <h4 className="font-medium mb-1 text-sm">Comment modifier les heures ?</h4>
+                              <p className="text-xs text-gray-600 dark:text-gray-400">
+                                Onglet Heures → voir et ajuster les heures de travail
                               </p>
                             </div>
                             <div>
-                              <h4 className="font-medium mb-2">Que fait le Planning ?</h4>
-                              <p className="text-sm text-gray-600 dark:text-gray-400">
-                                Le Planning vous permet de programmer les jours de travail pour chaque employé en cliquant simplement sur les dates.
+                              <h4 className="font-medium mb-1 text-sm">Que fait le Planning ?</h4>
+                              <p className="text-xs text-gray-600 dark:text-gray-400">
+                                Programme les jours de travail via le calendrier
                               </p>
                             </div>
                           </div>
@@ -328,38 +333,50 @@ export default function PointageApp() {
                       
                       <Dialog>
                         <DialogTrigger asChild>
-                          <Button variant="outline" className="w-full justify-start">
-                            <FileText className="h-4 w-4 mr-2" />
-                            Aide
+                          <Button 
+                            size="sm"
+                            variant="outline" 
+                            className="text-green-600 hover:bg-green-100 dark:hover:bg-green-900/30 border-green-300"
+                          >
+                            <FileText className="h-3 w-3 mr-1" />
+                            Guide
                           </Button>
                         </DialogTrigger>
                         <DialogContent className="max-w-md max-h-96 overflow-y-auto">
                           <DialogHeader>
                             <DialogTitle>Guide d'Utilisation</DialogTitle>
                           </DialogHeader>
-                          <div className="space-y-4 mt-4">
+                          <div className="space-y-3 mt-4">
                             <div>
-                              <h4 className="font-medium mb-2">🕐 Pointage</h4>
-                              <p className="text-sm text-gray-600 dark:text-gray-400">
-                                Utilisez cette section pour enregistrer les heures d'arrivée et de départ des employés.
+                              <h4 className="font-medium mb-1 text-sm flex items-center gap-1">
+                                <Watch className="h-3 w-3" /> Pointage
+                              </h4>
+                              <p className="text-xs text-gray-600 dark:text-gray-400">
+                                Enregistrement des heures d'arrivée et départ
                               </p>
                             </div>
                             <div>
-                              <h4 className="font-medium mb-2">📅 Planning</h4>
-                              <p className="text-sm text-gray-600 dark:text-gray-400">
-                                Planifiez les jours de travail. Cliquez sur les jours dans le calendrier pour ajouter/retirer des jours de travail.
+                              <h4 className="font-medium mb-1 text-sm flex items-center gap-1">
+                                <CalendarIcon className="h-3 w-3" /> Planning
+                              </h4>
+                              <p className="text-xs text-gray-600 dark:text-gray-400">
+                                Planification des jours de travail via calendrier
                               </p>
                             </div>
                             <div>
-                              <h4 className="font-medium mb-2">⏰ Heures</h4>
-                              <p className="text-sm text-gray-600 dark:text-gray-400">
-                                Consultez un résumé des heures travaillées par employé et par période.
+                              <h4 className="font-medium mb-1 text-sm flex items-center gap-1">
+                                <Clock className="h-3 w-3" /> Heures
+                              </h4>
+                              <p className="text-xs text-gray-600 dark:text-gray-400">
+                                Résumé des heures travaillées par employé
                               </p>
                             </div>
                             <div>
-                              <h4 className="font-medium mb-2">📋 Historique</h4>
-                              <p className="text-sm text-gray-600 dark:text-gray-400">
-                                Accédez à l'historique complet de toutes les sessions de pointage.
+                              <h4 className="font-medium mb-1 text-sm flex items-center gap-1">
+                                <History className="h-3 w-3" /> Historique
+                              </h4>
+                              <p className="text-xs text-gray-600 dark:text-gray-400">
+                                Historique complet des sessions de pointage
                               </p>
                             </div>
                           </div>
@@ -368,8 +385,12 @@ export default function PointageApp() {
 
                       <Dialog>
                         <DialogTrigger asChild>
-                          <Button variant="outline" className="w-full justify-start">
-                            <Info className="h-4 w-4 mr-2" />
+                          <Button 
+                            size="sm"
+                            variant="outline" 
+                            className="text-green-600 hover:bg-green-100 dark:hover:bg-green-900/30 border-green-300"
+                          >
+                            <Info className="h-3 w-3 mr-1" />
                             À Propos
                           </Button>
                         </DialogTrigger>
@@ -407,7 +428,7 @@ export default function PointageApp() {
                         </DialogContent>
                       </Dialog>
                     </div>
-                  </section>
+                  </div>
                 </div>
 
                 {/* Footer with version */}
