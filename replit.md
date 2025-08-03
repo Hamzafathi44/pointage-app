@@ -2,13 +2,42 @@
 
 ## Overview
 
-A comprehensive center-based time tracking application built with React (frontend) and Express.js (backend) that allows users to check in/out and monitor their work hours across different work centers. The app features a mobile-first design with three main sections: time tracking (jours), hours summary, and history. Each center maintains its own employee roster, and sessions can be fully edited including time modifications, employee assignments, and complete deletion. Currently uses in-memory storage but is architected to support PostgreSQL database integration.
+A comprehensive center-based time tracking application with both web and native mobile versions. The web version is built with React (frontend) and Express.js (backend), while the mobile version is a React Native app built with Expo. The application allows users to check in/out and monitor their work hours across different work centers. Features include mobile-first design with time tracking, hours summary, and history. Each center maintains its own employee roster, and sessions can be fully edited. The web version uses in-memory storage with PostgreSQL integration support, while the mobile app provides native functionality for iOS and Android devices.
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
 
-## Recent Changes (January 2025)
+## Recent Changes (August 2025)
+
+### Native Mobile App Development
+- **Date**: August 3, 2025 (Latest)
+- **Changes**: Created a complete React Native mobile app using Expo
+- **Features Added**:
+  - Native iOS and Android app with React Native/Expo
+  - Complete time tracking functionality with start/stop buttons
+  - Employee selection and work center management
+  - Real-time duration calculation and session history
+  - Offline capability with local storage
+  - Professional UI with native mobile components
+  - Configured for App Store and Google Play deployment
+- **Architecture**: Separate mobile app in `mobile-app/PointageApp` directory with Expo configuration, EAS build setup, and complete deployment documentation
+- **User Request**: "no i want as an app not web app"
+
+### Progressive Web App (PWA) Implementation
+- **Date**: August 3, 2025
+- **Changes**: Converted web app to installable Progressive Web App
+- **Features Added**:
+  - PWA manifest with app metadata and icons
+  - Service worker for offline functionality
+  - Clock-themed app icons in multiple sizes (72px to 512px)
+  - Apple Touch icon support for iOS
+  - Installation prompts for Android and iPhone
+  - Proper meta tags for mobile app installation
+- **Architecture**: Added PWA files in `client/public/` with manifest.json, service worker, and generated app icons
+- **User Request**: "how can install the app in phone"
+
+## Previous Changes (January 2025)
 
 ### Clean Planning Screen Layout
 - **Date**: January 3, 2025 (Latest)
