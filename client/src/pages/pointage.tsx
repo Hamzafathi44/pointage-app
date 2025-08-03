@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Clock, Calendar, BarChart3, History, Watch, StickyNote, CalendarDays, Download, Edit, Settings, Menu, Plus, Trash, Info, HelpCircle, Sun, Moon, FileText, Calendar as CalendarIcon, Users } from "lucide-react";
+import { Clock, Calendar, BarChart3, History, Watch, StickyNote, CalendarDays, Download, Edit, Settings, Menu, Plus, Trash, Info, HelpCircle, Sun, Moon, FileText, Calendar as CalendarIcon, Users, Lock, X } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,6 +9,8 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useTimeTracker } from "@/hooks/use-time-tracker";
 import PointageScreen from "./pointage-screen";
 import PlanningScreen from "./planning-screen";
@@ -20,6 +22,13 @@ export default function PointageApp() {
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [showCodeDialog, setShowCodeDialog] = useState(false);
+  const [enteredCode, setEnteredCode] = useState("");
+  const [codeAction, setCodeAction] = useState<"modify" | "delete" | null>(null);
+  const [codeError, setCodeError] = useState("");
+  
+  // Admin code - in real app this would be stored securely
+  const ADMIN_CODE = "1234";
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -44,6 +53,57 @@ export default function PointageApp() {
     setShowDeleteConfirm(false);
     // Refresh page to reset app state
     window.location.reload();
+  };
+
+  const handleCodeSubmit = () => {
+    if (enteredCode === ADMIN_CODE) {
+      setCodeError("");
+      setShowCodeDialog(false);
+      setEnteredCode("");
+      
+      if (codeAction === "modify") {
+        // Enable modification mode - store in localStorage for other components
+        localStorage.setItem("modificationEnabled", "true");
+        localStorage.setItem("modificationTime", Date.now().toString());
+        alert("Mode modification activé! Vous pouvez maintenant modifier les sessions et jours de travail.");
+      } else if (codeAction === "delete") {
+        // Enable delete mode
+        localStorage.setItem("deleteEnabled", "true");
+        localStorage.setItem("deleteTime", Date.now().toString());
+        alert("Mode suppression activé! Vous pouvez maintenant supprimer les sessions et données.");
+      }
+      
+      setCodeAction(null);
+    } else {
+      setCodeError("Code incorrect! Veuillez réessayer.");
+    }
+  };
+
+  const openCodeDialog = (action: "modify" | "delete") => {
+    setCodeAction(action);
+    setEnteredCode("");
+    setCodeError("");
+    setShowCodeDialog(true);
+    setIsMenuOpen(false);
+  };
+
+  const checkModificationAccess = () => {
+    const enabled = localStorage.getItem("modificationEnabled");
+    const time = localStorage.getItem("modificationTime");
+    if (enabled && time) {
+      const timeElapsed = Date.now() - parseInt(time);
+      // Access expires after 30 minutes
+      return timeElapsed < 30 * 60 * 1000;
+    }
+    return false;
+  };
+
+  const revokeAccess = () => {
+    localStorage.removeItem("modificationEnabled");
+    localStorage.removeItem("modificationTime");
+    localStorage.removeItem("deleteEnabled");
+    localStorage.removeItem("deleteTime");
+    alert("Accès administrateur révoqué.");
   };
 
   return (
@@ -109,6 +169,55 @@ export default function PointageApp() {
                         <Clock className="h-4 w-4 mr-2" />
                         Gérer Heures
                       </Button>
+                    </div>
+                  </section>
+
+                  <Separator />
+
+                  {/* Code Protection */}
+                  <section>
+                    <h3 className="text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">Accès Administrateur</h3>
+                    <div className="space-y-2">
+                      <Button 
+                        variant="outline" 
+                        className="w-full justify-start text-orange-600 hover:text-orange-700 hover:bg-orange-50"
+                        onClick={() => openCodeDialog("modify")}
+                      >
+                        <Edit className="h-4 w-4 mr-2" />
+                        Activer Mode Modification
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
+                        onClick={() => openCodeDialog("delete")}
+                      >
+                        <Trash className="h-4 w-4 mr-2" />
+                        Activer Mode Suppression
+                      </Button>
+                      {(checkModificationAccess() || localStorage.getItem("deleteEnabled")) && (
+                        <Button 
+                          variant="outline" 
+                          className="w-full justify-start text-gray-600 hover:text-gray-700"
+                          onClick={revokeAccess}
+                        >
+                          <X className="h-4 w-4 mr-2" />
+                          Révoquer Accès
+                        </Button>
+                      )}
+                    </div>
+                    
+                    {/* Access Status */}
+                    <div className="mt-3 p-2 bg-gray-50 dark:bg-gray-800 rounded-lg text-xs">
+                      <div className="flex items-center gap-2">
+                        <div className={`w-2 h-2 rounded-full ${
+                          checkModificationAccess() ? 'bg-orange-500' : 
+                          localStorage.getItem("deleteEnabled") ? 'bg-red-500' : 'bg-gray-400'
+                        }`}></div>
+                        <span className="text-gray-600 dark:text-gray-400">
+                          {checkModificationAccess() ? 'Modification activée' :
+                           localStorage.getItem("deleteEnabled") ? 'Suppression activée' : 'Accès normal'}
+                        </span>
+                      </div>
                     </div>
                   </section>
 
@@ -380,6 +489,63 @@ export default function PointageApp() {
           </div>
         </div>
       </footer>
+
+      {/* Code Protection Dialog */}
+      <Dialog open={showCodeDialog} onOpenChange={setShowCodeDialog}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Lock className="h-5 w-5 text-orange-500" />
+              Code d'Accès Administrateur
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div>
+              <Label htmlFor="admin-code" className="text-sm font-medium">
+                Entrez le code d'accès pour {codeAction === "modify" ? "modifier" : "supprimer"} les données:
+              </Label>
+              <Input
+                id="admin-code"
+                type="password"
+                value={enteredCode}
+                onChange={(e) => setEnteredCode(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && handleCodeSubmit()}
+                placeholder="••••"
+                className="mt-2"
+                data-testid="admin-code-input"
+              />
+              {codeError && (
+                <p className="text-red-500 text-xs mt-1">{codeError}</p>
+              )}
+            </div>
+            
+            <Alert>
+              <AlertDescription className="text-xs">
+                {codeAction === "modify" 
+                  ? "Ce code permet de modifier les sessions et jours de travail des employés. L'accès expire après 30 minutes." 
+                  : "Ce code permet de supprimer les sessions et l'historique. Utilisez avec précaution."}
+              </AlertDescription>
+            </Alert>
+
+            <div className="flex justify-end gap-2">
+              <Button 
+                variant="outline" 
+                onClick={() => setShowCodeDialog(false)}
+              >
+                Annuler
+              </Button>
+              <Button 
+                onClick={handleCodeSubmit}
+                disabled={!enteredCode.trim()}
+                className={codeAction === "modify" ? "bg-orange-600 hover:bg-orange-700" : "bg-red-600 hover:bg-red-700"}
+              >
+                <Lock className="h-4 w-4 mr-2" />
+                Confirmer
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

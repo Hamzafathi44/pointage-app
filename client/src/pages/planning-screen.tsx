@@ -93,9 +93,24 @@ export default function PlanningScreen() {
     },
   });
 
+  // Check authorization for modifications
+  const checkModificationAuth = () => {
+    const enabled = localStorage.getItem("modificationEnabled");
+    const time = localStorage.getItem("modificationTime");
+    if (enabled && time) {
+      const timeElapsed = Date.now() - parseInt(time);
+      return timeElapsed < 30 * 60 * 1000; // 30 minutes
+    }
+    return false;
+  };
+
   // Add single day for employee mutation
   const addDayMutation = useMutation({
     mutationFn: async ({ employeeId, date }: { employeeId: string; date: Date }) => {
+      if (!checkModificationAuth()) {
+        throw new Error("Code d'autorisation requis pour modifier les sessions.");
+      }
+      
       const dateString = format(date, 'yyyy-MM-dd');
       return await fetch('/api/work-schedules/ensure', {
         method: 'POST',
@@ -110,11 +125,18 @@ export default function PlanningScreen() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/work-schedules/center', selectedCenterId] });
     },
+    onError: (error: Error) => {
+      alert(error.message);
+    },
   });
 
   // Remove single day for employee mutation
   const removeDayMutation = useMutation({
     mutationFn: async ({ employeeId, date }: { employeeId: string; date: Date }) => {
+      if (!checkModificationAuth()) {
+        throw new Error("Code d'autorisation requis pour modifier les sessions.");
+      }
+      
       const dateString = format(date, 'yyyy-MM-dd');
       
       // Find the specific schedule to delete
@@ -132,10 +154,18 @@ export default function PlanningScreen() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/work-schedules/center', selectedCenterId] });
     },
+    onError: (error: Error) => {
+      alert(error.message);
+    },
   });
 
   // Handle session management
   const handleManageSession = () => {
+    if (!checkModificationAuth()) {
+      alert("Code d'autorisation requis pour modifier les sessions. Utilisez le menu pour activer le mode modification.");
+      return;
+    }
+    
     if (selectedDate && selectedEmployees.length > 0) {
       manageScheduleMutation.mutate({
         date: selectedDate,

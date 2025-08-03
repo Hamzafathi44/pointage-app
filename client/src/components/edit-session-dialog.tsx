@@ -50,17 +50,49 @@ export function EditSessionDialog({ entry, onUpdate, onDelete }: EditSessionDial
     }
   }, [entry.section, centers]);
 
+  // Check authorization
+  const checkModificationAuth = () => {
+    const enabled = localStorage.getItem("modificationEnabled");
+    const time = localStorage.getItem("modificationTime");
+    if (enabled && time) {
+      const timeElapsed = Date.now() - parseInt(time);
+      return timeElapsed < 30 * 60 * 1000; // 30 minutes
+    }
+    return false;
+  };
+
+  const checkDeleteAuth = () => {
+    const enabled = localStorage.getItem("deleteEnabled");
+    const time = localStorage.getItem("deleteTime");
+    if (enabled && time) {
+      const timeElapsed = Date.now() - parseInt(time);
+      return timeElapsed < 30 * 60 * 1000; // 30 minutes
+    }
+    return false;
+  };
+
   const updateMutation = useMutation({
-    mutationFn: (updateData: any) => apiRequest("PATCH", `/api/time-entries/${entry.id}`, updateData),
+    mutationFn: (updateData: any) => {
+      if (!checkModificationAuth()) {
+        throw new Error("Code d'autorisation requis pour modifier les sessions.");
+      }
+      return apiRequest("PATCH", `/api/time-entries/${entry.id}`, updateData);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/time-entries'] });
       setOpen(false);
       onUpdate();
     },
+    onError: (error: Error) => {
+      alert(error.message);
+    },
   });
 
   const deleteMutation = useMutation({
     mutationFn: () => {
+      if (!checkDeleteAuth()) {
+        throw new Error("Code d'autorisation requis pour supprimer les sessions.");
+      }
       // Since we're using localStorage, we'll directly call the delete function
       // instead of making an API call that might not exist
       onDelete(entry.id);
@@ -68,6 +100,9 @@ export function EditSessionDialog({ entry, onUpdate, onDelete }: EditSessionDial
     },
     onSuccess: () => {
       setOpen(false);
+    },
+    onError: (error: Error) => {
+      alert(error.message);
     },
   });
 
