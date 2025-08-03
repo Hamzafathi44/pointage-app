@@ -91,11 +91,11 @@ export default function PointageScreen() {
                 Check In
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-w-md">
               <DialogHeader>
                 <DialogTitle>Check In</DialogTitle>
               </DialogHeader>
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <div>
                   <Label htmlFor="section">Work Section</Label>
                   <div className="flex gap-2">
@@ -302,11 +302,11 @@ export default function PointageScreen() {
                   Start New Session
                 </Button>
               </DialogTrigger>
-              <DialogContent>
+              <DialogContent className="max-w-md">
                 <DialogHeader>
                   <DialogTitle>Start New Session</DialogTitle>
                 </DialogHeader>
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <div className="p-3 bg-blue-50 rounded-md">
                     <p className="text-sm text-blue-800">
                       You can run multiple sessions simultaneously - each will be tracked separately.

@@ -74,14 +74,14 @@ export function EmployeeSelector({ selectedEmployeeNames, onEmployeeSelectionCha
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <Label className="text-base font-medium">Select Employees</Label>
+        <Label className="text-sm font-medium">Select Employees</Label>
         <Dialog open={showAddEmployee} onOpenChange={setShowAddEmployee}>
           <DialogTrigger asChild>
-            <Button variant="outline" size="sm">
-              <Plus className="h-4 w-4 mr-1" />
-              Add Employee
+            <Button variant="outline" size="sm" className="h-8 text-xs">
+              <Plus className="h-3 w-3 mr-1" />
+              Add
             </Button>
           </DialogTrigger>
           <DialogContent>
@@ -121,27 +121,27 @@ export function EmployeeSelector({ selectedEmployeeNames, onEmployeeSelectionCha
       </div>
 
       {employees.length > 0 && (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Select All Option */}
-          <div className="flex items-center space-x-2 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border">
+          <div className="flex items-center space-x-2 p-2 bg-gray-50 dark:bg-gray-800 rounded-md border text-sm">
             <Checkbox
               id="select-all"
               checked={isAllSelected}
               onCheckedChange={handleSelectAll}
             />
-            <Label htmlFor="select-all" className="font-medium cursor-pointer flex-1">
-              <Users className="h-4 w-4 inline mr-2" />
-              Select All ({employees.length} employees)
+            <Label htmlFor="select-all" className="font-medium cursor-pointer flex-1 text-sm">
+              <Users className="h-3 w-3 inline mr-1" />
+              Select All ({employees.length})
             </Label>
-            <span className="text-sm text-gray-500">
+            <span className="text-xs text-gray-500">
               {selectedEmployeeNames.length} selected
             </span>
           </div>
 
           {/* Individual Employee Options */}
-          <div className="space-y-2 max-h-60 overflow-y-auto">
+          <div className="space-y-1 max-h-40 overflow-y-auto border rounded-md p-2 bg-white dark:bg-gray-900">
             {employees.map((employee) => (
-              <div key={employee.id} className="flex items-center space-x-2 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-md group">
+              <div key={employee.id} className="flex items-center space-x-2 p-1 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-sm group text-sm">
                 <Checkbox
                   id={`employee-${employee.id}`}
                   checked={selectedEmployeeNames.includes(employee.name)}
@@ -149,7 +149,7 @@ export function EmployeeSelector({ selectedEmployeeNames, onEmployeeSelectionCha
                 />
                 <Label 
                   htmlFor={`employee-${employee.id}`} 
-                  className="flex-1 cursor-pointer"
+                  className="flex-1 cursor-pointer text-sm"
                 >
                   {employee.name}
                 </Label>
@@ -157,10 +157,10 @@ export function EmployeeSelector({ selectedEmployeeNames, onEmployeeSelectionCha
                   variant="ghost"
                   size="sm"
                   onClick={() => handleRemoveEmployee(employee.id)}
-                  className="opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="opacity-0 group-hover:opacity-100 transition-opacity h-6 w-6 p-1"
                   disabled={deleteEmployeeMutation.isPending}
                 >
-                  <Trash2 className="h-4 w-4 text-red-500" />
+                  <Trash2 className="h-3 w-3 text-red-500" />
                 </Button>
               </div>
             ))}
@@ -177,15 +177,13 @@ export function EmployeeSelector({ selectedEmployeeNames, onEmployeeSelectionCha
       )}
 
       {selectedEmployeeNames.length > 0 && (
-        <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-          <div className="flex items-center">
-            <Check className="h-4 w-4 text-green-600 mr-2" />
-            <span className="text-sm font-medium text-green-800 dark:text-green-200">
-              {selectedEmployeeNames.length} employee{selectedEmployeeNames.length > 1 ? 's' : ''} selected:
+        <div className="p-2 bg-green-50 dark:bg-green-900/20 rounded-md border border-green-200 dark:border-green-800">
+          <div className="flex items-center text-xs">
+            <Check className="h-3 w-3 text-green-600 mr-1" />
+            <span className="font-medium text-green-800 dark:text-green-200">
+              {selectedEmployeeNames.length} selected: {selectedEmployeeNames.slice(0, 3).join(", ")}
+              {selectedEmployeeNames.length > 3 && ` +${selectedEmployeeNames.length - 3} more`}
             </span>
-          </div>
-          <div className="mt-1 text-sm text-green-700 dark:text-green-300">
-            {selectedEmployeeNames.join(", ")}
           </div>
         </div>
       )}
