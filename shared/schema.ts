@@ -30,6 +30,16 @@ export const employees = pgTable("employees", {
   createdAt: timestamp("created_at").notNull().default(sql`now()`),
 });
 
+// Work schedules for employees
+export const workSchedules = pgTable("work_schedules", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  employeeId: varchar("employee_id").references(() => employees.id, { onDelete: "cascade" }).notNull(),
+  centerId: varchar("center_id").references(() => centers.id, { onDelete: "cascade" }).notNull(),
+  date: timestamp("date").notNull(), // Date of the work day
+  isScheduled: boolean("is_scheduled").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().default(sql`now()`),
+});
+
 export const insertTimeEntrySchema = createInsertSchema(timeEntries).pick({
   checkInTime: true,
   checkOutTime: true,
@@ -53,9 +63,16 @@ export const insertEmployeeSchema = createInsertSchema(employees).omit({
   createdAt: true,
 });
 
+export const insertWorkScheduleSchema = createInsertSchema(workSchedules).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertTimeEntry = z.infer<typeof insertTimeEntrySchema>;
 export type TimeEntry = typeof timeEntries.$inferSelect;
 export type InsertCenter = z.infer<typeof insertCenterSchema>;
 export type Center = typeof centers.$inferSelect;
 export type InsertEmployee = z.infer<typeof insertEmployeeSchema>;
 export type Employee = typeof employees.$inferSelect;
+export type InsertWorkSchedule = z.infer<typeof insertWorkScheduleSchema>;
+export type WorkSchedule = typeof workSchedules.$inferSelect;

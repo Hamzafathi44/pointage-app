@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertTimeEntrySchema, insertEmployeeSchema, insertCenterSchema } from "@shared/schema";
+import { insertTimeEntrySchema, insertEmployeeSchema, insertCenterSchema, insertWorkScheduleSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -167,6 +167,95 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Employee deleted successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to delete employee" });
+    }
+  });
+
+  // Work Schedule routes
+  
+  // Get all work schedules
+  app.get("/api/work-schedules", async (req, res) => {
+    try {
+      const schedules = await storage.getWorkSchedules();
+      res.json(schedules);
+    } catch (error) {
+      console.error("Error fetching work schedules:", error);
+      res.status(500).json({ error: "Failed to fetch work schedules" });
+    }
+  });
+
+  // Get work schedules by center
+  app.get("/api/work-schedules/center/:centerId", async (req, res) => {
+    try {
+      const { centerId } = req.params;
+      const schedules = await storage.getWorkSchedulesByCenter(centerId);
+      res.json(schedules);
+    } catch (error) {
+      console.error("Error fetching work schedules by center:", error);
+      res.status(500).json({ error: "Failed to fetch work schedules for center" });
+    }
+  });
+
+  // Get work schedules by employee
+  app.get("/api/work-schedules/employee/:employeeId", async (req, res) => {
+    try {
+      const { employeeId } = req.params;
+      const schedules = await storage.getWorkSchedulesByEmployee(employeeId);
+      res.json(schedules);
+    } catch (error) {
+      console.error("Error fetching work schedules by employee:", error);
+      res.status(500).json({ error: "Failed to fetch work schedules for employee" });
+    }
+  });
+
+  // Create work schedule
+  app.post("/api/work-schedules", async (req, res) => {
+    try {
+      const validatedData = insertWorkScheduleSchema.parse(req.body);
+      const schedule = await storage.createWorkSchedule(validatedData);
+      res.status(201).json(schedule);
+    } catch (error) {
+      console.error("Error creating work schedule:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: "Invalid work schedule data", details: error.errors });
+      } else {
+        res.status(500).json({ error: "Failed to create work schedule" });
+      }
+    }
+  });
+
+  // Toggle employee work day
+  app.post("/api/work-schedules/toggle", async (req, res) => {
+    try {
+      const { employeeId, centerId, date } = req.body;
+      
+      if (!employeeId || !centerId || !date) {
+        res.status(400).json({ error: "employeeId, centerId, and date are required" });
+        return;
+      }
+
+      const schedule = await storage.toggleEmployeeWorkDay(employeeId, centerId, new Date(date));
+      res.json(schedule);
+    } catch (error) {
+      console.error("Error toggling work day:", error);
+      res.status(500).json({ error: "Failed to toggle work day" });
+    }
+  });
+
+  // Delete work schedule
+  app.delete("/api/work-schedules/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteWorkSchedule(id);
+      
+      if (!deleted) {
+        res.status(404).json({ error: "Work schedule not found" });
+        return;
+      }
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting work schedule:", error);
+      res.status(500).json({ error: "Failed to delete work schedule" });
     }
   });
 

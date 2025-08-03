@@ -1,4 +1,4 @@
-import { type TimeEntry, type InsertTimeEntry, type Employee, type InsertEmployee, type Center, type InsertCenter } from "@shared/schema";
+import { type TimeEntry, type InsertTimeEntry, type Employee, type InsertEmployee, type Center, type InsertCenter, type WorkSchedule, type InsertWorkSchedule } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -14,17 +14,26 @@ export interface IStorage {
   getEmployeesByCenter(centerId: string): Promise<Employee[]>;
   createEmployee(employee: InsertEmployee): Promise<Employee>;
   deleteEmployee(id: string): Promise<boolean>;
+  getWorkSchedules(): Promise<WorkSchedule[]>;
+  getWorkSchedulesByCenter(centerId: string): Promise<WorkSchedule[]>;
+  getWorkSchedulesByEmployee(employeeId: string): Promise<WorkSchedule[]>;
+  createWorkSchedule(schedule: InsertWorkSchedule): Promise<WorkSchedule>;
+  updateWorkSchedule(id: string, schedule: Partial<WorkSchedule>): Promise<WorkSchedule | undefined>;
+  deleteWorkSchedule(id: string): Promise<boolean>;
+  toggleEmployeeWorkDay(employeeId: string, centerId: string, date: Date): Promise<WorkSchedule>;
 }
 
 export class MemStorage implements IStorage {
   private timeEntries: Map<string, TimeEntry>;
   private centers: Map<string, Center>;
   private employees: Map<string, Employee>;
+  private workSchedules: Map<string, WorkSchedule>;
 
   constructor() {
     this.timeEntries = new Map();
     this.centers = new Map();
     this.employees = new Map();
+    this.workSchedules = new Map();
     
     // Add default centers
     const defaultCenters = [
@@ -159,7 +168,87 @@ export class MemStorage implements IStorage {
   }
 
   async deleteEmployee(id: string): Promise<boolean> {
+    // Delete all work schedules for this employee first
+    const schedules = Array.from(this.workSchedules.values())
+      .filter(schedule => schedule.employeeId === id);
+    schedules.forEach(schedule => this.workSchedules.delete(schedule.id));
+    
     return this.employees.delete(id);
+  }
+
+  async getWorkSchedules(): Promise<WorkSchedule[]> {
+    return Array.from(this.workSchedules.values()).sort(
+      (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
+    );
+  }
+
+  async getWorkSchedulesByCenter(centerId: string): Promise<WorkSchedule[]> {
+    return Array.from(this.workSchedules.values())
+      .filter(schedule => schedule.centerId === centerId)
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  }
+
+  async getWorkSchedulesByEmployee(employeeId: string): Promise<WorkSchedule[]> {
+    return Array.from(this.workSchedules.values())
+      .filter(schedule => schedule.employeeId === employeeId)
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  }
+
+  async createWorkSchedule(insertSchedule: InsertWorkSchedule): Promise<WorkSchedule> {
+    const id = randomUUID();
+    const schedule: WorkSchedule = {
+      id,
+      employeeId: insertSchedule.employeeId,
+      centerId: insertSchedule.centerId,
+      date: insertSchedule.date,
+      isScheduled: insertSchedule.isScheduled ?? true,
+      createdAt: new Date(),
+    };
+    this.workSchedules.set(id, schedule);
+    return schedule;
+  }
+
+  async updateWorkSchedule(id: string, update: Partial<WorkSchedule>): Promise<WorkSchedule | undefined> {
+    const schedule = this.workSchedules.get(id);
+    if (!schedule) return undefined;
+
+    const updatedSchedule = { ...schedule, ...update };
+    this.workSchedules.set(id, updatedSchedule);
+    return updatedSchedule;
+  }
+
+  async deleteWorkSchedule(id: string): Promise<boolean> {
+    return this.workSchedules.delete(id);
+  }
+
+  async toggleEmployeeWorkDay(employeeId: string, centerId: string, date: Date): Promise<WorkSchedule> {
+    // Normalize date to start of day
+    const normalizedDate = new Date(date);
+    normalizedDate.setHours(0, 0, 0, 0);
+
+    // Find existing schedule for this employee/center/date
+    const existingSchedule = Array.from(this.workSchedules.values())
+      .find(schedule => 
+        schedule.employeeId === employeeId && 
+        schedule.centerId === centerId && 
+        new Date(schedule.date).getTime() === normalizedDate.getTime()
+      );
+
+    if (existingSchedule) {
+      // Toggle existing schedule
+      const updated = await this.updateWorkSchedule(existingSchedule.id, {
+        isScheduled: !existingSchedule.isScheduled
+      });
+      return updated!;
+    } else {
+      // Create new schedule
+      return await this.createWorkSchedule({
+        employeeId,
+        centerId,
+        date: normalizedDate,
+        isScheduled: true,
+      });
+    }
   }
 }
 
