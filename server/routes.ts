@@ -277,6 +277,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete all work schedules for a specific date (session deletion)
+  app.delete("/api/work-schedules/session/:date", async (req, res) => {
+    try {
+      const { date } = req.params;
+      const targetDate = new Date(date);
+      
+      if (isNaN(targetDate.getTime())) {
+        res.status(400).json({ error: "Invalid date format" });
+        return;
+      }
+      
+      const deleted = await storage.deleteWorkSchedulesByDate(targetDate);
+      res.json({ message: `Deleted ${deleted} work schedules for ${date}`, count: deleted });
+    } catch (error) {
+      console.error("Error deleting work schedules by date:", error);
+      res.status(500).json({ error: "Failed to delete work schedules for date" });
+    }
+  });
+
   // Export time entries as CSV
   app.get("/api/time-entries/export", async (req, res) => {
     try {
