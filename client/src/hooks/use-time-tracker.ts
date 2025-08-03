@@ -55,6 +55,10 @@ export function useTimeTracker() {
               const workDate = new Date(newEntry.checkInTime);
               workDate.setHours(0, 0, 0, 0); // Normalize to start of check-in day
               
+              console.log('Check-in time:', newEntry.checkInTime);
+              console.log('Work date created:', workDate);
+              console.log('Work date ISO:', workDate.toISOString());
+              
               // Ensure work schedule is set to true for this employee
               await fetch('/api/work-schedules/ensure', {
                 method: 'POST',

@@ -251,7 +251,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return;
       }
 
-      const schedule = await storage.ensureEmployeeWorkDay(employeeId, centerId, new Date(date));
+      console.log('Backend received date string:', date);
+      const parsedDate = new Date(date);
+      console.log('Backend parsed date:', parsedDate);
+      console.log('Backend date parts:', parsedDate.getDate(), parsedDate.getMonth() + 1, parsedDate.getFullYear());
+
+      const schedule = await storage.ensureEmployeeWorkDay(employeeId, centerId, parsedDate);
       res.json(schedule);
     } catch (error) {
       console.error("Error ensuring work day:", error);
