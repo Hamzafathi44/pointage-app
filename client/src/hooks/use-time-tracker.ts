@@ -12,7 +12,7 @@ export function useTimeTracker() {
     setActiveEntries(storedActiveEntries);
   }, []);
 
-  const checkIn = (note?: string, section?: string, employeeNames?: string[]) => {
+  const checkIn = async (note?: string, section?: string, employeeNames?: string[]) => {
     const newEntry: TimeEntry = {
       id: crypto.randomUUID(),
       checkInTime: new Date(),
@@ -31,6 +31,44 @@ export function useTimeTracker() {
     setActiveEntries(updatedActiveEntries);
     localStorage.setActiveEntries(updatedActiveEntries);
     localStorage.addTimeEntry(newEntry);
+
+    // Auto-mark work schedule entries for employees immediately on check-in
+    if (employeeNames && section) {
+      try {
+        // Get the center ID by name
+        const centersResponse = await fetch('/api/centers');
+        const centers = await centersResponse.json();
+        const matchingCenter = centers.find((c: any) => c.name === section);
+        
+        if (matchingCenter) {
+          // Get employees for this center
+          const employeesResponse = await fetch(`/api/employees/center/${matchingCenter.id}`);
+          const employees = await employeesResponse.json();
+          
+          // Create work schedule entries for each employee who checked in
+          for (const employeeName of employeeNames) {
+            const employee = employees.find((emp: any) => emp.name === employeeName);
+            if (employee) {
+              const workDate = new Date(newEntry.checkInTime);
+              workDate.setHours(0, 0, 0, 0); // Normalize to start of day
+              
+              // Toggle/create work schedule for this employee
+              await fetch('/api/work-schedules/toggle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  employeeId: employee.id,
+                  centerId: matchingCenter.id,
+                  date: workDate.toISOString(),
+                }),
+              });
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Failed to auto-create work schedules on check-in:', error);
+      }
+    }
   };
 
   const checkOut = async (entryId: string) => {
@@ -130,6 +168,75 @@ export function useTimeTracker() {
     }
   };
 
+  const deleteSession = async (entryId: string) => {
+    // Get the entry to delete first
+    const allEntries = localStorage.getTimeEntries();
+    const entryToDelete = allEntries.find(entry => entry.id === entryId);
+    
+    if (!entryToDelete) return;
+
+    // Auto-remove work schedule entries for employees when session is deleted
+    if (entryToDelete.employeeNames && entryToDelete.section) {
+      try {
+        // Get the center ID by name
+        const centersResponse = await fetch('/api/centers');
+        const centers = await centersResponse.json();
+        const matchingCenter = centers.find((c: any) => c.name === entryToDelete.section);
+        
+        if (matchingCenter) {
+          // Get employees for this center
+          const employeesResponse = await fetch(`/api/employees/center/${matchingCenter.id}`);
+          const employees = await employeesResponse.json();
+          
+          // Remove work schedule entries for each employee who was in the deleted session
+          for (const employeeName of entryToDelete.employeeNames) {
+            const employee = employees.find((emp: any) => emp.name === employeeName);
+            if (employee) {
+              const workDate = new Date(entryToDelete.checkInTime);
+              workDate.setHours(0, 0, 0, 0); // Normalize to start of day
+              
+              // Check if there are other sessions for this employee on this day
+              const otherSessionsForEmployee = allEntries.filter(entry => 
+                entry.id !== entryId && 
+                entry.employeeNames?.includes(employeeName) &&
+                new Date(entry.checkInTime).toDateString() === workDate.toDateString()
+              );
+              
+              // Only remove work schedule if no other sessions exist for this employee on this day
+              if (otherSessionsForEmployee.length === 0) {
+                // Get existing work schedules for this employee on this date
+                const workSchedulesResponse = await fetch(`/api/work-schedules/center/${matchingCenter.id}`);
+                const workSchedules = await workSchedulesResponse.json();
+                
+                const existingSchedule = workSchedules.find((ws: any) => 
+                  ws.employeeId === employee.id && 
+                  new Date(ws.date).toDateString() === workDate.toDateString()
+                );
+                
+                if (existingSchedule) {
+                  await fetch(`/api/work-schedules/${existingSchedule.id}`, {
+                    method: 'DELETE',
+                  });
+                }
+              }
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Failed to auto-remove work schedules on session delete:', error);
+      }
+    }
+
+    // Remove from localStorage
+    const updatedEntries = allEntries.filter(entry => entry.id !== entryId);
+    localStorage.setTimeEntries(updatedEntries);
+    
+    // Remove from active entries if it was active
+    const updatedActiveEntries = activeEntries.filter(entry => entry.id !== entryId);
+    setActiveEntries(updatedActiveEntries);
+    localStorage.setActiveEntries(updatedActiveEntries);
+  };
+
   const isCheckedIn = activeEntries.length > 0;
 
   return {
@@ -139,5 +246,6 @@ export function useTimeTracker() {
     checkOut,
     checkOutAll,
     updateEntryNote,
+    deleteSession,
   };
 }

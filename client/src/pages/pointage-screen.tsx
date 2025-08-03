@@ -15,7 +15,7 @@ import { EditSessionDialog } from "@/components/edit-session-dialog";
 import { useQuery } from "@tanstack/react-query";
 
 export default function PointageScreen() {
-  const { activeEntries, checkIn, checkOut, checkOutAll, isCheckedIn, updateEntryNote } = useTimeTracker();
+  const { activeEntries, checkIn, checkOut, checkOutAll, isCheckedIn, updateEntryNote, deleteSession } = useTimeTracker();
   const [note, setNote] = useState("");
   const [selectedCenterId, setSelectedCenterId] = useState("");
   const [selectedEmployeeNames, setSelectedEmployeeNames] = useState<string[]>([]);
@@ -28,10 +28,10 @@ export default function PointageScreen() {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  const handleCheckIn = () => {
+  const handleCheckIn = async () => {
     const selectedCenter = centers.find(c => c.id === selectedCenterId);
     const centerName = selectedCenter ? selectedCenter.name : undefined;
-    checkIn(note || undefined, centerName, selectedEmployeeNames.length > 0 ? selectedEmployeeNames : undefined);
+    await checkIn(note || undefined, centerName, selectedEmployeeNames.length > 0 ? selectedEmployeeNames : undefined);
     setNote("");
     setSelectedCenterId("");
     setSelectedEmployeeNames([]);
@@ -40,11 +40,11 @@ export default function PointageScreen() {
 
 
 
-  const handleCheckOut = (entryId?: string) => {
+  const handleCheckOut = async (entryId?: string) => {
     if (entryId) {
-      checkOut(entryId);
+      await checkOut(entryId);
     } else {
-      checkOutAll();
+      await checkOutAll();
     }
   };
 
@@ -61,9 +61,10 @@ export default function PointageScreen() {
     setHistoryEntries(updatedEntries.slice(0, 5));
   };
 
-  const handleSessionDelete = (entryId: string) => {
-    // Remove from local storage and refresh
-    localStorage.deleteTimeEntry(entryId);
+  const handleSessionDelete = async (entryId: string) => {
+    // Use the time tracker's delete function for automatic work schedule removal
+    await deleteSession(entryId);
+    // Refresh the history entries after deletion
     const updatedEntries = localStorage.getTimeEntries();
     setHistoryEntries(updatedEntries.slice(0, 5));
   };
