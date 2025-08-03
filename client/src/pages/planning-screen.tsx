@@ -64,12 +64,7 @@ export default function PlanningScreen() {
       new Date(s.date).getTime() === normalizedDate.getTime()
     );
     
-    // Debug logging
-    if (workSchedules.length > 0) {
-      console.log('Work schedules for center:', selectedCenterId, workSchedules);
-      console.log('Checking employee:', employeeId, 'for date:', normalizedDate.toISOString());
-      console.log('Found schedule:', schedule);
-    }
+
     
     return schedule?.isScheduled ?? false;
   };

@@ -54,8 +54,8 @@ export function useTimeTracker() {
               const workDate = new Date(newEntry.checkInTime);
               workDate.setHours(0, 0, 0, 0); // Normalize to start of day
               
-              // Toggle/create work schedule for this employee
-              await fetch('/api/work-schedules/toggle', {
+              // Ensure work schedule is set to true for this employee
+              await fetch('/api/work-schedules/ensure', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -124,8 +124,8 @@ export function useTimeTracker() {
               const workDate = new Date(updatedEntry.checkInTime);
               workDate.setHours(0, 0, 0, 0); // Normalize to start of day
               
-              // Toggle/create work schedule for this employee
-              await fetch('/api/work-schedules/toggle', {
+              // Ensure work schedule is set to true for this employee
+              await fetch('/api/work-schedules/ensure', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
