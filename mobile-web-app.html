@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Pointage - Time Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+        
+        .app-container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            background: #2563eb;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .content {
+            padding: 20px;
+        }
+        
+        .active-session {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .session-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .session-time {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 15px 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .session-details {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #374151;
+        }
+        
+        .employee-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .employee-btn {
+            background: white;
+            border: 2px solid #e5e7eb;
+            padding: 12px 8px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .employee-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .employee-btn.selected {
+            background: #10b981;
+            border-color: #10b981;
+            color: white;
+        }
+        
+        .note-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: none;
+            margin-bottom: 15px;
+        }
+        
+        .note-input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+        
+        .action-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 20px;
+        }
+        
+        .action-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .start-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .stop-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+        
+        .history-item {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .history-date {
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        .history-duration {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .history-details {
+            font-size: 14px;
+            color: #6b7280;
+            line-height: 1.4;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .center-btn {
+            background: white;
+            border: 2px solid #e5e7eb;
+            padding: 10px 15px;
+            border-radius: 20px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+        
+        .center-btn.selected {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>⏰ Pointage</h1>
+            <p>Time Tracker</p>
+        </div>
+        
+        <div class="content">
+            <!-- Active Session (hidden by default) -->
+            <div id="activeSession" class="active-session hidden">
+                <div class="session-title">Active Session</div>
+                <div id="sessionTime" class="session-time">00:00:00</div>
+                <div class="session-details">
+                    <div>Started: <span id="startTime"></span></div>
+                    <div>Employees: <span id="sessionEmployees"></span></div>
+                </div>
+            </div>
+            
+            <!-- Work Centers -->
+            <div class="section">
+                <div class="section-title">Work Center</div>
+                <div id="centerButtons">
+                    <div class="center-btn" data-center="main">Main Office</div>
+                    <div class="center-btn" data-center="warehouse">Warehouse</div>
+                    <div class="center-btn" data-center="remote">Remote</div>
+                </div>
+            </div>
+            
+            <!-- Employee Selection -->
+            <div class="section">
+                <div class="section-title">Select Employees</div>
+                <div id="employeeGrid" class="employee-grid">
+                    <div class="employee-btn" data-employee="John Doe">John Doe</div>
+                    <div class="employee-btn" data-employee="Jane Smith">Jane Smith</div>
+                    <div class="employee-btn" data-employee="Mike Johnson">Mike Johnson</div>
+                    <div class="employee-btn" data-employee="Sarah Wilson">Sarah Wilson</div>
+                    <div class="employee-btn" data-employee="Alex Brown">Alex Brown</div>
+                    <div class="employee-btn" data-employee="Lisa Davis">Lisa Davis</div>
+                </div>
+            </div>
+            
+            <!-- Notes -->
+            <div class="section">
+                <div class="section-title">Work Notes</div>
+                <textarea id="workNote" class="note-input" placeholder="Add work details or notes..." rows="3"></textarea>
+            </div>
+            
+            <!-- Action Button -->
+            <button id="actionBtn" class="action-btn start-btn">
+                Start Tracking Time
+            </button>
+            
+            <!-- History -->
+            <div class="section">
+                <div class="section-title">Recent Sessions</div>
+                <div id="historyContainer">
+                    <!-- History items will be added here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class TimeTracker {
+            constructor() {
+                this.isTracking = false;
+                this.startTime = null;
+                this.selectedEmployees = [];
+                this.selectedCenter = '';
+                this.history = JSON.parse(localStorage.getItem('timeHistory') || '[]');
+                this.timer = null;
+                
+                this.initEventListeners();
+                this.loadHistory();
+            }
+            
+            initEventListeners() {
+                // Center selection
+                document.querySelectorAll('.center-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.center-btn').forEach(b => b.classList.remove('selected'));
+                        e.target.classList.add('selected');
+                        this.selectedCenter = e.target.dataset.center;
+                    });
+                });
+                
+                // Employee selection
+                document.querySelectorAll('.employee-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const employee = e.target.dataset.employee;
+                        if (this.selectedEmployees.includes(employee)) {
+                            this.selectedEmployees = this.selectedEmployees.filter(emp => emp !== employee);
+                            e.target.classList.remove('selected');
+                        } else {
+                            this.selectedEmployees.push(employee);
+                            e.target.classList.add('selected');
+                        }
+                    });
+                });
+                
+                // Action button
+                document.getElementById('actionBtn').addEventListener('click', () => {
+                    if (this.isTracking) {
+                        this.stopTracking();
+                    } else {
+                        this.startTracking();
+                    }
+                });
+            }
+            
+            startTracking() {
+                if (this.selectedEmployees.length === 0) {
+                    alert('Please select at least one employee');
+                    return;
+                }
+                
+                this.isTracking = true;
+                this.startTime = new Date();
+                
+                document.getElementById('startTime').textContent = this.startTime.toLocaleTimeString();
+                document.getElementById('sessionEmployees').textContent = this.selectedEmployees.join(', ');
+                document.getElementById('activeSession').classList.remove('hidden');
+                
+                const actionBtn = document.getElementById('actionBtn');
+                actionBtn.textContent = 'Stop Tracking';
+                actionBtn.classList.remove('start-btn');
+                actionBtn.classList.add('stop-btn');
+                
+                this.timer = setInterval(() => this.updateTimer(), 1000);
+            }
+            
+            stopTracking() {
+                if (!this.isTracking) return;
+                
+                this.isTracking = false;
+                const endTime = new Date();
+                const duration = endTime - this.startTime;
+                const note = document.getElementById('workNote').value;
+                
+                // Save to history
+                const session = {
+                    id: Date.now(),
+                    startTime: this.startTime,
+                    endTime: endTime,
+                    duration: this.formatDuration(duration),
+                    employees: [...this.selectedEmployees],
+                    center: this.selectedCenter,
+                    note: note,
+                    date: new Date().toLocaleDateString()
+                };
+                
+                this.history.unshift(session);
+                localStorage.setItem('timeHistory', JSON.stringify(this.history));
+                
+                // Reset UI
+                document.getElementById('activeSession').classList.add('hidden');
+                
+                const actionBtn = document.getElementById('actionBtn');
+                actionBtn.textContent = 'Start Tracking Time';
+                actionBtn.classList.remove('stop-btn');
+                actionBtn.classList.add('start-btn');
+                
+                clearInterval(this.timer);
+                
+                // Clear selections
+                this.selectedEmployees = [];
+                document.querySelectorAll('.employee-btn').forEach(btn => btn.classList.remove('selected'));
+                document.getElementById('workNote').value = '';
+                
+                this.loadHistory();
+            }
+            
+            updateTimer() {
+                if (!this.isTracking || !this.startTime) return;
+                
+                const now = new Date();
+                const duration = now - this.startTime;
+                document.getElementById('sessionTime').textContent = this.formatDuration(duration);
+            }
+            
+            formatDuration(milliseconds) {
+                const seconds = Math.floor(milliseconds / 1000);
+                const hours = Math.floor(seconds / 3600);
+                const minutes = Math.floor((seconds % 3600) / 60);
+                const secs = seconds % 60;
+                
+                return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+            
+            loadHistory() {
+                const container = document.getElementById('historyContainer');
+                container.innerHTML = '';
+                
+                this.history.slice(0, 10).forEach(session => {
+                    const item = document.createElement('div');
+                    item.className = 'history-item';
+                    item.innerHTML = `
+                        <div class="history-header">
+                            <div class="history-date">${session.date}</div>
+                            <div class="history-duration">${session.duration}</div>
+                        </div>
+                        <div class="history-details">
+                            <div>${session.startTime ? new Date(session.startTime).toLocaleTimeString() : ''} - ${session.endTime ? new Date(session.endTime).toLocaleTimeString() : ''}</div>
+                            <div>Employees: ${session.employees.join(', ')}</div>
+                            ${session.center ? `<div>Center: ${session.center}</div>` : ''}
+                            ${session.note ? `<div>Note: ${session.note}</div>` : ''}
+                        </div>
+                    `;
+                    container.appendChild(item);
+                });
+                
+                if (this.history.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: #6b7280; padding: 20px;">No sessions yet. Start tracking to see history here!</p>';
+                }
+            }
+        }
+        
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            new TimeTracker();
+        });
+        
+        // Prevent zoom on double tap
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function (event) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+    </script>
+</body>
+</html>
