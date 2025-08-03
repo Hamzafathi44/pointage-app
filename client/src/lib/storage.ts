@@ -85,6 +85,17 @@ export const localStorage = {
     }
   },
 
+  deleteTimeEntry(entryId: string): void {
+    const entries = this.getTimeEntries();
+    const filteredEntries = entries.filter(entry => entry.id !== entryId);
+    this.setTimeEntries(filteredEntries);
+    
+    // Also remove from active entries if it exists there
+    const activeEntries = this.getActiveEntries();
+    const filteredActiveEntries = activeEntries.filter(entry => entry.id !== entryId);
+    this.setActiveEntries(filteredActiveEntries);
+  },
+
   getSections(): string[] {
     try {
       const stored = window.localStorage.getItem(SECTIONS_KEY);

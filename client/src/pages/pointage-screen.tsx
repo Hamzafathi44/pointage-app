@@ -11,6 +11,7 @@ import { localStorage } from "@/lib/storage";
 import { TimeEntry, Center } from "@shared/schema";
 import { EmployeeSelector } from "@/components/employee-selector";
 import { EditNoteDialog } from "@/components/edit-note-dialog";
+import { EditSessionDialog } from "@/components/edit-session-dialog";
 import { useQuery } from "@tanstack/react-query";
 
 export default function PointageScreen() {
@@ -50,6 +51,19 @@ export default function PointageScreen() {
   const handleUpdateNote = (entryId: string, newNote: string) => {
     updateEntryNote(entryId, newNote);
     // Refresh the history entries after update
+    const updatedEntries = localStorage.getTimeEntries();
+    setHistoryEntries(updatedEntries.slice(0, 5));
+  };
+
+  const handleSessionUpdate = () => {
+    // Refresh the history entries after session update
+    const updatedEntries = localStorage.getTimeEntries();
+    setHistoryEntries(updatedEntries.slice(0, 5));
+  };
+
+  const handleSessionDelete = (entryId: string) => {
+    // Remove from local storage and refresh
+    localStorage.deleteTimeEntry(entryId);
     const updatedEntries = localStorage.getTimeEntries();
     setHistoryEntries(updatedEntries.slice(0, 5));
   };
@@ -213,10 +227,17 @@ export default function PointageScreen() {
                         )}
                       </div>
                       {entry.checkOutTime && (
-                        <EditNoteDialog 
-                          entry={entry} 
-                          onUpdateNote={handleUpdateNote}
-                        />
+                        <div className="flex gap-1">
+                          <EditNoteDialog 
+                            entry={entry} 
+                            onUpdateNote={handleUpdateNote}
+                          />
+                          <EditSessionDialog 
+                            entry={entry} 
+                            onUpdate={handleSessionUpdate}
+                            onDelete={handleSessionDelete}
+                          />
+                        </div>
                       )}
                     </div>
                   </div>
@@ -277,14 +298,21 @@ export default function PointageScreen() {
                         </div>
                       )}
                     </div>
-                    <Button
-                      onClick={() => handleCheckOut(entry.id)}
-                      size="sm"
-                      className="bg-orange-500 hover:bg-orange-600 text-white"
-                    >
-                      <LogOut className="mr-1 h-3 w-3" />
-                      Check Out
-                    </Button>
+                    <div className="flex gap-1">
+                      <EditSessionDialog 
+                        entry={entry} 
+                        onUpdate={handleSessionUpdate}
+                        onDelete={handleSessionDelete}
+                      />
+                      <Button
+                        onClick={() => handleCheckOut(entry.id)}
+                        size="sm"
+                        className="bg-orange-500 hover:bg-orange-600 text-white"
+                      >
+                        <LogOut className="mr-1 h-3 w-3" />
+                        Check Out
+                      </Button>
+                    </div>
                   </div>
                 </div>
               ))}
