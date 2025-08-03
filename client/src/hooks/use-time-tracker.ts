@@ -24,6 +24,7 @@ export function useTimeTracker() {
       duration: null,
       regularHours: null,
       overtimeHours: null,
+      isModified: false,
     };
 
     const updatedActiveEntries = [...activeEntries, newEntry];
@@ -63,6 +64,31 @@ export function useTimeTracker() {
     activeEntries.forEach(entry => checkOut(entry.id));
   };
 
+  const updateEntryNote = (entryId: string, newNote: string) => {
+    // Update in localStorage
+    const allEntries = localStorage.getTimeEntries();
+    const updatedEntries = allEntries.map(entry => 
+      entry.id === entryId 
+        ? { ...entry, note: newNote || null, isModified: true }
+        : entry
+    );
+    
+    // Update the localStorage with all entries
+    localStorage.setTimeEntries(updatedEntries);
+    
+    // Update active entries if the entry is currently active
+    const updatedActiveEntries = activeEntries.map(entry =>
+      entry.id === entryId 
+        ? { ...entry, note: newNote || null, isModified: true }
+        : entry
+    );
+    
+    if (updatedActiveEntries.some(entry => entry.id === entryId)) {
+      setActiveEntries(updatedActiveEntries);
+      localStorage.setActiveEntries(updatedActiveEntries);
+    }
+  };
+
   const isCheckedIn = activeEntries.length > 0;
 
   return {
@@ -71,5 +97,6 @@ export function useTimeTracker() {
     checkIn,
     checkOut,
     checkOutAll,
+    updateEntryNote,
   };
 }

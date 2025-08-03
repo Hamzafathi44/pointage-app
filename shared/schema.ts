@@ -14,6 +14,7 @@ export const timeEntries = pgTable("time_entries", {
   duration: text("duration"), // stored as "HH:MM:SS" format
   regularHours: text("regular_hours"), // hours up to 9 hours
   overtimeHours: text("overtime_hours"), // hours over 9 hours
+  isModified: boolean("is_modified").notNull().default(false), // indicates if note was modified after creation
 });
 
 export const employees = pgTable("employees", {
@@ -32,6 +33,7 @@ export const insertTimeEntrySchema = createInsertSchema(timeEntries).pick({
   duration: true,
   regularHours: true,
   overtimeHours: true,
+  isModified: true,
 });
 
 export const insertEmployeeSchema = createInsertSchema(employees).omit({

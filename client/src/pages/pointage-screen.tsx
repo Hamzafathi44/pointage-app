@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { LogIn, LogOut, Plus, MapPin, Clock, StickyNote, Users } from "lucide-react";
+import { LogIn, LogOut, Plus, MapPin, Clock, StickyNote, Users, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,9 +10,10 @@ import { useTimeTracker } from "@/hooks/use-time-tracker";
 import { localStorage } from "@/lib/storage";
 import { TimeEntry } from "@shared/schema";
 import { EmployeeSelector } from "@/components/employee-selector";
+import { EditNoteDialog } from "@/components/edit-note-dialog";
 
 export default function PointageScreen() {
-  const { activeEntries, checkIn, checkOut, checkOutAll, isCheckedIn } = useTimeTracker();
+  const { activeEntries, checkIn, checkOut, checkOutAll, isCheckedIn, updateEntryNote } = useTimeTracker();
   const [note, setNote] = useState("");
   const [selectedSection, setSelectedSection] = useState("");
   const [customSection, setCustomSection] = useState("");
@@ -48,6 +49,13 @@ export default function PointageScreen() {
     } else {
       checkOutAll();
     }
+  };
+
+  const handleUpdateNote = (entryId: string, newNote: string) => {
+    updateEntryNote(entryId, newNote);
+    // Refresh the history entries after update
+    const updatedEntries = localStorage.getTimeEntries();
+    setHistoryEntries(updatedEntries.slice(0, 5));
   };
 
   useEffect(() => {
@@ -180,6 +188,9 @@ export default function PointageScreen() {
                             <span>{formatTimeDisplay(new Date(entry.checkOutTime))}</span>
                           </>
                         )}
+                        {entry.isModified && (
+                          <AlertCircle className="ml-2 h-3 w-3 text-amber-500" title="This session has been modified" />
+                        )}
                       </div>
                       {entry.section && (
                         <div className="text-xs text-gray-500 flex items-center">
@@ -194,15 +205,29 @@ export default function PointageScreen() {
                           {entry.employeeNames.length > 2 && ` +${entry.employeeNames.length - 2} more`}
                         </div>
                       )}
-                    </div>
-                    <div className="text-right">
-                      <div className="text-sm font-medium text-primary">
-                        {entry.duration ? entry.duration.split(':').slice(0, 2).join(':') : 'Active'}
-                      </div>
-                      {entry.overtimeHours && entry.overtimeHours !== "00:00:00" && (
-                        <div className="text-xs text-orange-600 font-medium">
-                          +{entry.overtimeHours.split(':').slice(0, 2).join(':')} OT
+                      {entry.note && (
+                        <div className="text-xs text-gray-500 flex items-center mt-1">
+                          <StickyNote className="mr-1 h-3 w-3" />
+                          <span className={entry.isModified ? "text-amber-600" : ""}>{entry.note}</span>
                         </div>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="text-right">
+                        <div className="text-sm font-medium text-primary">
+                          {entry.duration ? entry.duration.split(':').slice(0, 2).join(':') : 'Active'}
+                        </div>
+                        {entry.overtimeHours && entry.overtimeHours !== "00:00:00" && (
+                          <div className="text-xs text-orange-600 font-medium">
+                            +{entry.overtimeHours.split(':').slice(0, 2).join(':')} OT
+                          </div>
+                        )}
+                      </div>
+                      {entry.checkOutTime && (
+                        <EditNoteDialog 
+                          entry={entry} 
+                          onUpdateNote={handleUpdateNote}
+                        />
                       )}
                     </div>
                   </div>
