@@ -18,7 +18,28 @@ The simplest way to deploy:
    - Click the "Deploy" button in Replit
    - Your app will be available at a `.replit.app` domain
 
-### 2. Vercel (Web App)
+### 2. Netlify (Perfect for PWA)
+Best for frontend deployment with excellent PWA support:
+
+```bash
+# Install Netlify CLI
+npm install -g netlify-cli
+
+# Build
+npm run build
+
+# Deploy
+netlify deploy --prod --dir=dist
+```
+
+**Or use GitHub integration:**
+1. Connect your GitHub repository
+2. Netlify auto-deploys on every push
+3. Perfect for PWA with free HTTPS
+
+📖 **Complete Guide**: See `NETLIFY_DEPLOYMENT.md` for detailed instructions
+
+### 3. Vercel (Web App)
 For the web application:
 
 ```bash
@@ -31,7 +52,7 @@ vercel
 # Follow the prompts to configure your deployment
 ```
 
-### 3. Railway
+### 4. Railway
 One-click deployment with Railway:
 
 [![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/new/template)
@@ -217,6 +238,7 @@ Never commit sensitive data to Git. Use platform-specific environment variable m
 - **Vercel**: Use the dashboard or Vercel CLI
 - **Railway**: Use the dashboard
 - **Replit**: Use Secrets in the sidebar
+- **Netlify**: Use environment variables in site settings
 
 ## 📊 Monitoring & Analytics
 
@@ -265,21 +287,6 @@ vercel --prod
 2. Railway will automatically detect Node.js
 3. Add environment variables in the dashboard
 4. Deploy automatically on push
-
-### Netlify
-
-For static deployment (frontend only):
-
-```bash
-# Install Netlify CLI
-npm install -g netlify-cli
-
-# Build
-npm run build
-
-# Deploy
-netlify deploy --prod --dir=dist
-```
 
 ## 📱 Mobile App Store Guidelines
 
